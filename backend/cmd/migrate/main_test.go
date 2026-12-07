@@ -9,7 +9,7 @@ import (
 func TestValidAction(t *testing.T) {
 	for _, tc := range []struct {
 		action string
-		want bool
+		want   bool
 	}{
 		{"up", true},
 		{"down", true},
