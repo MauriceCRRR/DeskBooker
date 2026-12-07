@@ -2,7 +2,8 @@
 
 Ta dokument opisuje preverjanja, ki tečejo ob vsakem pull requestu v `main`.
 Dopolnjujejo osnovni CI/CD iz naloge 5 (`.github/workflows/ci-cd.yml`), ki
-skrbi za teste enot in gradnjo. Datoteke iz naloge 5 tukaj niso spremenjene.
+skrbi za teste enot in gradnjo. Datoteke iz naloge 5 so spremenjene samo za
+varnostni popravek odvisnosti: različica Go (glej spodaj).
 
 | Workflow | Kdaj teče | Kaj preveri | Kdaj pade |
 | --- | --- | --- | --- |
@@ -130,21 +131,28 @@ izvedel na tem PR-ju; poročilo je v komentarju PR-ja.
   `jscpd-config.json` ponovil lokalno: 110 datotek, 1,30 % (pod 3 %), pri pragu 1 % pade.
 - Pravila proti bližnjicam so sprožila vse namerne slabe primere (JS in Go),
   pogojen `t.Skip` in `catch` z obravnavo pa ne.
-- Varnost: Semgrep brez najdb; Trivy 17 HIGH v backendu, job pade, tabela s
-  popravki je v komentarju PR-ja.
+- Varnost: Semgrep brez najdb; Trivy je najprej našel 17 HIGH v backendu
+  (`golang.org/x/crypto` v0.45.0, `golang.org/x/net` v0.47.0), job je padel,
+  tabela s popravki je v komentarju PR-ja
+  ([zagon 47912887785](https://github.com/MauriceCRRR/DeskBooker/actions/runs/47912887785)).
+  To je pravi primer padca varnostnega preverjanja.
+- Popravek: `x/crypto` v0.60.0 in `x/net` v0.63.0 (z njima `x/sys`, `x/text`,
+  `x/sync`), ki zahtevata Go 1.26. Go je zato povsod 1.26.11 (najnovejša
+  izdaja najstarejše podprte veje): `backend/go.mod`, `golang:1.26.11-alpine` v
+  `backend/Dockerfile`, `GO_VERSION` v `ci-cd.yml` in README-ja. Brez izjem in
+  brez spremembe pragov. Lokalno: ista slika Trivy 0.77.0 na starem `go.mod`
+  najde 17 HIGH, na novem 0; `govulncheck` brez najdb; `gofmt`, `go vet`,
+  `go test -race` (s PostgreSQL 17) in `docker build` backenda uspejo.
 - Pregled agent konfiguracije je pregledal `SKILL.md` brez najdb in objavil komentar;
   na namenskih slabih primerih je našel vse vrste težav.
 - `ci-cd.yml` iz naloge 5 ostane zelen na tej veji.
 
 ## Znane vrzeli
 
-- **Trivy najde 17 ranljivosti HIGH** v `golang.org/x/crypto` v0.45.0 in
-  `golang.org/x/net` v0.47.0 (backend). Varnostni job zato pade, dokler
-  odvisnosti niso posodobljene. Popravek: `x/crypto` ≥ v0.55.0 in
-  `x/net` ≥ v0.62.0. `x/net` v0.62.0 zahteva Go 1.26, zato je treba hkrati
-  posodobiti `go` v `backend/go.mod`, sliko `golang:1.25-alpine` v
-  `backend/Dockerfile` in zahtevo v README. To ni del te naloge, ker posega v
-  gradnjo iz naloge 5.
+- Trivy v CI pregleda le odvisnosti (`fs`), ne končne slike. Lokalni pregled
+  slike backenda najde 0 najdb v Go binarnih datotekah, a 7 HIGH v paketih
+  osnovne slike `alpine:3.22` (npr. `libssl3`, `ssl_client`); to ni del tega
+  popravka.
 - Obstoječi frontend ima 9 napak ESLint po teh pravilih, vse zaradi
   kompleksnosti nad 15 (npr. `ResourceSearchPage`, `validateSearchFilters`).
   Pokažejo se, ko PR spremeni te datoteke. `frontend/eslint.config.js` iz
