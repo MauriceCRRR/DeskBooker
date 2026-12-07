@@ -1,5 +1,6 @@
 # Pregled konfiguracije AI agentov (naloga 8). Teče samo, ko PR spremeni
-# datoteke agentov. Datoteke samo beremo; MCP strežnikov iz PR-ja ne zaženemo.
+# datoteke agentov ali sam pregledovalnik. Datoteke samo beremo; MCP strežnikov
+# iz PR-ja ne zaženemo.
 name: Pregled agent konfiguracije
 
 on:
@@ -16,6 +17,9 @@ on:
       - ".gemini/**"
       - ".vscode/mcp.json"
       - ".github/copilot-instructions.md"
+      - ".github/scripts/agent_config_pregled.py"
+      - ".github/scripts/test_agent_config_pregled.py"
+      - ".github/workflows/agent-config.yml"
 
 permissions:
   contents: read
@@ -30,6 +34,9 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Testi pregledovalnika
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
 
       - name: Poišči spremenjene datoteke agentov
         env:
