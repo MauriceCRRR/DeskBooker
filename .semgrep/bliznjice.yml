@@ -1,0 +1,71 @@
+# Pravila proti "bližnjicam" v kodi (naloga 8). Veljajo za frontend (JS/JSX)
+# in backend (Go). Zažene jih MegaLinter (REPOSITORY_SEMGREP).
+rules:
+  - id: prazen-catch
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Prazen catch potihoma skrije napako. Napako prikaži uporabniku,
+      jo zapiši ali jo posreduj naprej.
+    pattern-either:
+      - pattern: try { ... } catch ($NAPAKA) {}
+      - pattern: try { ... } catch {}
+
+  - id: prazna-obravnava-napake-go
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Napaka je preverjena, a ni obravnavana. Vrni jo, zapiši ali odgovori
+      z ustrezno HTTP napako.
+    pattern: |
+      if $NAPAKA != nil {
+      }
+
+  - id: preskocen-test-js
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Test je preskočen ali omejen (skip/only/todo). Popravi test ali ga
+      odstrani, preden združiš spremembo.
+    patterns:
+      - pattern-either:
+          - pattern: $TEST.skip(...)
+          - pattern: $TEST.only(...)
+          - pattern: $TEST.todo(...)
+          - pattern: '$TEST($IME, {..., skip: $X, ...}, ...)'
+      - metavariable-regex:
+          metavariable: $TEST
+          regex: ^(test|it|describe)$
+
+  - id: preskocen-test-go
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Go test je preskočen. Dovoljeno je le, ko manjka testna konfiguracija
+      (npr. prazna okoljska spremenljivka); sicer test popravi.
+    patterns:
+      - pattern-either:
+          - pattern: $T.Skip(...)
+          - pattern: $T.Skipf(...)
+          - pattern: $T.SkipNow()
+      - pattern-not-inside: |
+          if $NASTAVITEV == "" { ... }
+
+  - id: ni-implementirano
+    languages: [javascript]
+    severity: ERROR
+    message: >-
+      Koda vrže "not implemented". Funkcionalnost dokončaj ali je ne vključi
+      v glavno vejo.
+    pattern: throw new Error("=~/(not implemented|ni implementiran|todo)/i")
+
+  - id: ni-implementirano-go
+    languages: [go]
+    severity: ERROR
+    message: >-
+      Koda vrne ali sproži "not implemented". Funkcionalnost dokončaj ali je
+      ne vključi v glavno vejo.
+    pattern-either:
+      - pattern: panic("=~/(not implemented|ni implementiran|todo)/i")
+      - pattern: errors.New("=~/(not implemented|ni implementiran|todo)/i")
+      - pattern: fmt.Errorf("=~/(not implemented|ni implementiran|todo)/i", ...)

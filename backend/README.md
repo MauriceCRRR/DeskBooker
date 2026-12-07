@@ -1,6 +1,6 @@
 # DeskBooker – Go backend
 
-Go 1.25+, Gin, PostgreSQL 17 in pgx. Osrednja navodila za konfiguracijo,
+Go 1.26.11+, Gin, PostgreSQL 17 in pgx. Osrednja navodila za konfiguracijo,
 prvi račun, Docker ter odpravljanje težav so v [glavnem README-ju](../README.md).
 
 ## Lokalni zagon

@@ -1,0 +1,35 @@
+{
+  "path": [
+    "."
+  ],
+  "threshold": 3,
+  "minTokens": 60,
+  "minLines": 8,
+  "format": [
+    "javascript",
+    "jsx",
+    "go"
+  ],
+  "reporters": [
+    "console",
+    "markdown"
+  ],
+  "absolute": false,
+  "gitignore": true,
+  "ignore": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/*.test.js",
+    "**/*.test.mjs",
+    "**/*_test.go",
+    "**/*.spec.js",
+    "**/migrations/**",
+    "**/scripts/*.sql",
+    "**/package-lock.json",
+    "**/go.sum",
+    "**/*.md",
+    "**/megalinter-reports/**",
+    "**/test-results/**",
+    "**/playwright-report/**"
+  ]
+}

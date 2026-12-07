@@ -6,7 +6,8 @@ preverjeno **lokalno** 7. 12. 2026: celoten sklad v Dockerju (`docker compose up
 klici prek nginx proxyja `http://localhost:5173/api`, in samodejni testi
 (frontend `npm test`, backend `go test ./...` z integracijskim testom na pravi PostgreSQL bazi).
 Uporabniški vmesnik v brskalniku pri tem pregledu ni bil ročno preklikan; UI tokovi so pokriti
-s frontend testi (jsdom).
+s frontend testi (jsdom). Od naloge 8 tokove US-01, US-03, US-05 in US-06 v pravem brskalniku
+preverjajo še E2E testi v `e2e/` ([kakovost.md](kakovost.md)); PIN potrditve (US-07) E2E ne pokriva.
 
 | Zgodba | Kaj deluje (preverjeno) | Odstopanja od zapisanih meril |
 | --- | --- | --- |
@@ -39,3 +40,4 @@ in e-poštni opomniki.
 ## CI/CD
 
 Samodejno preverjanje in nameščanje opisuje [ci.md](ci.md).
+E2E testi ter preverjanja kakovosti in varnosti so opisani v [kakovost.md](kakovost.md).

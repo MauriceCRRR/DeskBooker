@@ -1,3 +1,4 @@
+// Package server wires the DeskBooker HTTP routes.
 package server
 
 import "github.com/gin-gonic/gin"
