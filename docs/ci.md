@@ -8,7 +8,7 @@ opisanih v [kakovost.md](kakovost.md).
 | Stopnja | Kaj naredi | Frontend | Backend |
 | --- | --- | --- | --- |
 | `lint` | statična analiza | ESLint (`npm run lint`) | `gofmt -l` + `go vet` |
-| `build` | gradnja in pakiranje | `vite build` → artefakt `frontend-dist` | Linux binarki `server`, `migrate` + `migrations/` → artefakt `backend-release` |
+| `build` | gradnja in pakiranje | `vite build` → Pages artefakt `github-pages` | Linux binarki `server`, `migrate` + `migrations/` → artefakt `backend-release` |
 | `test` | testi in pokritost | `node --test` s pokritostjo (lcov) | `go test -race` s pokritostjo; integracijski test na PostgreSQL 17 (service container) |
 | `deploy` | namestitev | GitHub Pages | slika `ghcr.io/mauricecrrr/deskbooker-backend` → Render (deploy hook) |
 
