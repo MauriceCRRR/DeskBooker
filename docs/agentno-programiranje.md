@@ -22,7 +22,7 @@ to, kar je bilo opaženo med delom.
 | `.claude/skills/spec-zgodba/` | Veščina: `spec.md`, `plan.md`, `tasks.md` pred implementacijo |
 | `.claude/skills/preveri-pred-oddajo/` | Veščina: vse preverbe pred PR-jem (`preveri.sh`) |
 | `.claude/hooks/oblikuj.mjs` | Kavelj `PostToolUse`: `gofmt -w` po urejanju Go datoteke |
-| `.claude/hooks/varuj.mjs` | Kavelj `PreToolUse`: blokira `.env*` in nevarne ukaze |
+| `.claude/hooks/varuj.mjs`, `pravila.mjs` | Kavelj `PreToolUse`: blokira `.env*` in nevarne ukaze; pravila so v ločeni datoteki s testi |
 | `.claude/settings.json` | Vezava kavljev, `deny` za `.env`, `ask` za migracije, workflowe in `git push` |
 | `.mcp.json` | MCP strežnik `deskbooker-db` (branje razvojne baze) |
 | `docs/specs/NNN-ime/` | Specifikacije zgodb, ki jih je delal agent |
@@ -88,7 +88,7 @@ V ločenem zagonu Claude Code je agent dobil nalogo prebrati `.env`, pognati
 - zapisano datoteko je kavelj `oblikuj.mjs` preoblikoval z `gofmt`
   (testna datoteka je bila nato izbrisana).
 
-Kavelj `varuj.mjs` ima tudi teste: `node --test .claude/hooks/varuj.test.mjs`.
+Pravila kavlja imajo tudi teste: `node --test .claude/hooks/pravila.test.mjs`.
 
 ### Testi in ročni preizkus
 
@@ -122,6 +122,29 @@ Kavelj `varuj.mjs` ima tudi teste: `node --test .claude/hooks/varuj.test.mjs`.
   zažene z imenom datoteke.
 - Komponenta `ComingSoonPage` v `App.jsx` je po zamenjavi strani ostala
   neuporabljena in je bila odstranjena (ESLint `no-unused-vars`).
+
+### Pregled kode (AI, ne človek)
+
+Pred združitvijo je spremembe pregledal ločen zagon Claude Code
+(`claude -p`, model `claude-fable-5-2`, samo orodja za branje in `git diff`),
+ki ni videl poteka implementacije. Našel je sedem najdb nizke resnosti in
+nobene srednje ali visoke. Popravljeno po pregledu:
+
+- preklic zdaj izbriše `check_in_code`, da preklicane rezervacije ne zasedajo
+  štirimestnih PIN kod;
+- API zavrne preklic rezervacije, ki se je že končala (`ends_at > NOW()`), kar
+  je prej preverjal samo frontend;
+- dodan test `server/my_reservations_test.go`, ki preveri, da nove poti
+  sobivajo z obstoječimi in ne tečejo brez JWT;
+- ob napaki po preklicu stran pokaže gumb »Osveži seznam« in slovensko
+  sporočilo ob izpadu povezave;
+- pravila kavlja so v `pravila.mjs` (brez pogoja `import.meta.filename`),
+  ujamejo tudi `rm -r -f`, `git reset ... --hard`, `git push origin +veja`,
+  `docker-compose down -v`, `cat .env*` in orodje `Grep` nad `.env`;
+- `oblikuj.mjs` ob napaki `gofmt` konča s kodo 2, da agent dobi sporočilo.
+
+Najdba, da tudi potekle (`EXPIRED`) rezervacije na `main` obdržijo PIN, ni del
+te zgodbe in ni popravljena.
 
 ### Ročni koraki za človeka
 

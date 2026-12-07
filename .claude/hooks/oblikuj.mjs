@@ -9,7 +9,7 @@ if (!pot || !pot.endsWith('.go')) process.exit(0)
 try {
   execFileSync('gofmt', ['-w', pot], { stdio: ['ignore', 'ignore', 'pipe'] })
 } catch (napaka) {
-  // Sintaktična napaka: agentu vrnemo sporočilo gofmt, urejanja pa ne blokiramo.
+  // Sintaktična napaka: izhodna koda 2 pošlje sporočilo gofmt agentu.
   console.error('gofmt: ' + String(napaka.stderr || napaka.message).trim())
-  process.exit(1)
+  process.exit(2)
 }

@@ -59,7 +59,8 @@ export default function MyReservationsPage() {
     try {
       await cancelReservation(id, { token, logout, apiBaseUrl })
     } catch (err) {
-      setError(err.message)
+      // TypeError pomeni, da zahteva sploh ni prišla do strežnika.
+      setError(err instanceof TypeError ? 'Povezava s strežnikom ni uspela. Poskusi znova.' : err.message)
     }
     setCancelling(false)
     setConfirmingId(null)
@@ -83,7 +84,7 @@ export default function MyReservationsPage() {
         </div>
         <ButtonLink to={paths.search} variant="secondary">Nova rezervacija</ButtonLink>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{error} <Button variant="ghost" onClick={() => { setError(''); refresh() }}>Osveži seznam</Button></p>}
 
       <section aria-labelledby="active-title">
         <div className="section-heading"><h2 id="active-title">Aktivne rezervacije</h2></div>

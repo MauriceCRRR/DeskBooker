@@ -24,7 +24,7 @@ func testMyReservations(t *testing.T, pool *pgxpool.Pool, owner, other string) {
 	end := start.Add(time.Hour)
 	book := func(user string) (string, error) {
 		var id string
-		err := pool.QueryRow(ctx, "INSERT INTO public.reservations(user_id,resource_id,starts_at,ends_at,status,confirmed_at) VALUES($1,$2,$3,$4,'CONFIRMED',NOW()) RETURNING id",
+		err := pool.QueryRow(ctx, "INSERT INTO public.reservations(user_id,resource_id,starts_at,ends_at,status,confirmed_at,check_in_code) VALUES($1,$2,$3,$4,'CONFIRMED',NOW(),'7781') RETURNING id",
 			user, resource, start, end).Scan(&id)
 		return id, err
 	}
@@ -90,14 +90,26 @@ func testMyReservations(t *testing.T, pool *pgxpool.Pool, owner, other string) {
 		t.Fatalf("concurrent cancel: %d succeeded, %d rejected", succeeded, rejected)
 	}
 	saved, err := store.GetReservation(ctx, id)
-	if err != nil || saved.Status != models.ReservationCancelled {
-		t.Fatalf("status after cancel: %#v %v", saved, err)
+	if err != nil || saved.Status != models.ReservationCancelled || saved.CheckInCode != nil {
+		t.Fatalf("status and PIN after cancel: %#v %v", saved, err)
 	}
 
 	// The slot is free again, and the history row is kept.
 	otherID, err := book(other)
 	if err != nil {
 		t.Fatalf("slot not released after cancellation: %v", err)
+	}
+
+	// A confirmed reservation that already ended cannot be cancelled; the
+	// no-show worker decides its final status.
+	var endedID string
+	err = pool.QueryRow(ctx, "INSERT INTO public.reservations(user_id,resource_id,starts_at,ends_at,status,confirmed_at) VALUES($1,$2,NOW()-interval '10 minutes',NOW()-interval '5 minutes','CONFIRMED',NOW()) RETURNING id",
+		owner, resource).Scan(&endedID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err = store.CancelReservation(ctx, endedID, owner); !errors.Is(err, ErrCancelNotAllowed) {
+		t.Fatalf("cancel of ended reservation: %v", err)
 	}
 
 	// Checked-in, expired and completed reservations cannot be cancelled.

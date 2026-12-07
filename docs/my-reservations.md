@@ -25,7 +25,8 @@ PIN za check-in se ne vrne.
 ## Preklic
 
 `POST /api/reservations/:id/cancel` zahteva JWT lastnika in nima telesa.
-Preklicati je mogoče samo rezervacijo s statusom `PENDING` ali `CONFIRMED`.
+Preklicati je mogoče samo rezervacijo s statusom `PENDING` ali `CONFIRMED`,
+ki se še ni končala. Ob preklicu se PIN za check-in izbriše.
 Uspeh vrne HTTP 200 in `reservation` s statusom `CANCELLED`. Preklicana
 rezervacija ostane v bazi kot zgodovina, termina pa ne blokira več, ker
 omejitev prekrivanja velja samo za `PENDING`, `CONFIRMED` in `CHECKED_IN`.
@@ -35,7 +36,7 @@ omejitev prekrivanja velja samo za `PENDING`, `CONFIRMED` in `CHECKED_IN`.
 | 400 `invalid_reservation` | ID ni UUID |
 | 401 | Neveljavna ali manjkajoča prijava |
 | 404 `reservation_not_found` | Neobstoječa ali tuja rezervacija |
-| 409 `cancel_not_allowed` | Status ne dopušča preklica (`CHECKED_IN`, `COMPLETED`, `CANCELLED`, `EXPIRED`) |
+| 409 `cancel_not_allowed` | Status ne dopušča preklica (`CHECKED_IN`, `COMPLETED`, `CANCELLED`, `EXPIRED`) ali je termin že mimo |
 
 Preklic je en sam `UPDATE` s pogojem na status, zato od dveh hkratnih zahtev
 uspe samo ena; druga dobi 409.

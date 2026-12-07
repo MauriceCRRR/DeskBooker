@@ -29,6 +29,7 @@ preveri_gofmt() {
   return 1
 }
 
+pozeni "testi kavljev" . node --test .claude/hooks/pravila.test.mjs
 pozeni "gofmt" backend preveri_gofmt
 pozeni "go vet" backend go vet ./...
 pozeni "go test" backend go test ./...

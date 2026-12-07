@@ -29,7 +29,8 @@ Preklic nima telesa zahteve.
   urejen po `starts_at DESC, id`. Uporabi obstoječi indeks
   `reservations_user_starts_at_idx`.
 - `CancelReservation(ctx, id, userID)`: en `UPDATE ... SET status='CANCELLED'
-  WHERE id=$1 AND user_id=$2 AND status IN ('PENDING','CONFIRMED') RETURNING ...`.
+  WHERE id=$1 AND user_id=$2 AND status IN ('PENDING','CONFIRMED') AND ends_at > NOW()
+  RETURNING ...`. Ob preklicu se `check_in_code` nastavi na `NULL`.
   Če ne vrne vrstice, drugi `SELECT` loči med »ni moja ali ne obstaja«
   (`pgx.ErrNoRows`) in »status ne dovoli preklica« (`ErrCancelNotAllowed`).
   En sam `UPDATE` je atomaren, zato transakcija ni potrebna.
@@ -72,6 +73,7 @@ Ni potrebna. Status `CANCELLED` in vsi potrebni indeksi že obstajajo.
 ## Tveganja
 
 - Pot `GET /api/reservations` deli predpono s `POST /api/reservations` in
-  `GET /api/reservations/:id`; Gin to podpira, preveri pa se s testom routerja.
+  `GET /api/reservations/:id`; Gin to podpira, preveri pa se s testom
+  `server/my_reservations_test.go`.
 - Seznam testov v `frontend/package.json` je naveden dvakrat (`test` in
   `test:coverage`); nov test mora biti v obeh, sicer ga CI ne izvede.

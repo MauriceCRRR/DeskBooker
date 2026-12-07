@@ -51,7 +51,8 @@ Ni vključeno:
 - **AC-4** Po potrditvi dobi rezervacija status `CANCELLED`, se premakne v
   zgodovino, isti termin istega vira pa lahko takoj rezervira nekdo drug.
 - **AC-5** Rezervacije s statusom `CHECKED_IN`, `COMPLETED`, `CANCELLED` ali
-  `EXPIRED` ni mogoče preklicati: gumba ni, API pa vrne HTTP 409.
+  `EXPIRED` in rezervacije, ki so se že končale, ni mogoče preklicati: gumba
+  ni, API pa vrne HTTP 409.
 - **AC-6** Uporabnik vidi in prekliče samo svoje rezervacije. Tuja rezervacija
   se obnaša kot neobstoječa (HTTP 404). Brez prijave API vrne HTTP 401.
 - **AC-7** Seznam nikoli ne vsebuje PIN kode za check-in.
