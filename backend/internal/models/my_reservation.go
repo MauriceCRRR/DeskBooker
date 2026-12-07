@@ -1,3 +1,4 @@
+// Package models also defines the "Moje rezervacije" list entries.
 package models
 
 // MyReservation is one row of the "Moje rezervacije" list: the reservation
@@ -7,6 +8,7 @@ type MyReservation struct {
 	Resource    Resource
 }
 
+// ReservationResourceDTO is the public part of the booked resource.
 type ReservationResourceDTO struct {
 	ID    string       `json:"id"`
 	Name  string       `json:"name"`
@@ -14,6 +16,7 @@ type ReservationResourceDTO struct {
 	Floor *int         `json:"floor,omitempty"`
 }
 
+// MyReservationDTO is a public reservation together with its resource.
 type MyReservationDTO struct {
 	ReservationDTO
 	Resource ReservationResourceDTO `json:"resource"`

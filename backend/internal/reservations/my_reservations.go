@@ -1,3 +1,4 @@
+// Package reservations also serves the signed-in user's reservation list and cancellation.
 package reservations
 
 import (
@@ -11,6 +12,7 @@ import (
 	"github.com/nik003kk/DeskBooker/backend/internal/repository"
 )
 
+// MyReservationsStore loads the reservations of one user.
 type MyReservationsStore interface {
 	ListMyReservations(context.Context, string) ([]models.MyReservation, error)
 }
@@ -37,6 +39,7 @@ func ListHandler(store MyReservationsStore) gin.HandlerFunc {
 	}
 }
 
+// CancelStore cancels one reservation owned by the given user.
 type CancelStore interface {
 	CancelReservation(context.Context, string, string) (models.Reservation, error)
 }
