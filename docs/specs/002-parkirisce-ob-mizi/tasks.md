@@ -10,9 +10,9 @@
       (`booking-api.js`, `booking-success.js`, `my-reservations.js`) – AC-2, AC-3, AC-4
 - [x] T5 Kljukica na `BookingConfirmPage`, razdelek na `BookingSuccessPage`,
       povezava na `MyReservationsPage`; UI test `scripts/desk-parking-ui.test.mjs` – AC-1, AC-3, AC-4
-- [ ] T6 Ročni preizkus na lokalnem API-ju: oboje, vse zasedeno, hkratni
+- [x] T6 Ročni preizkus na lokalnem API-ju: oboje, vse zasedeno, hkratni
       zahtevi za zadnje mesto, zasedena miza, ne-miza, brez prijave – AC-2, AC-3, AC-5
-- [ ] T7 Preizkus v brskalniku z lastnim računom zaposlenega – AC-1, AC-3, AC-4
-- [ ] T8 Dokumentacija: `docs/desk-parking.md`, README mape `backend` in
+- [x] T7 Preizkus v brskalniku z lastnim računom zaposlenega – AC-1, AC-3, AC-4
+- [x] T8 Dokumentacija: `docs/desk-parking.md`, README mape `backend` in
       `frontend`, dnevnik v `docs/agentno-programiranje.md`
-- [ ] T9 Zagon veščine `preveri-pred-oddajo` in zapis rezultata
+- [x] T9 Zagon veščine `preveri-pred-oddajo` in zapis rezultata
