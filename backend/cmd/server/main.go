@@ -81,6 +81,7 @@ func main() {
 		reservations.CheckInHandler(repository.NewBookingStore(pool)),
 		reservations.DetailHandler(store),
 	)
+	server.RegisterMyReservations(router, auth.RequireCurrentJWT(tokens, store), reservations.ListHandler(store), reservations.CancelHandler(store))
 	server.RegisterAnalytics(router, auth.RequireCurrentJWT(tokens, store), auth.RequireAnalyticsManager(store), analytics.SummaryHandler(store), analytics.CSVHandler(store))
 	server.RegisterAdminUsers(router, auth.RequireCurrentJWT(tokens, store), auth.RequireAdministrator(store), adminusers.ListHandler(store), adminusers.ChangeRoleHandler(repository.NewUserAdminStore(pool)), adminusers.ProtectDeletionHandler())
 	srv := &http.Server{
