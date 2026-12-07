@@ -18,7 +18,7 @@ samodejno sproščanje ob neprihodu, analitiko in administracijo uporabniških v
 | Način | Potrebuješ |
 | --- | --- |
 | Celotna aplikacija v Dockerju | Git, Docker Desktop z zagnanim Engine in Docker Compose v2 |
-| Lokalni razvoj | Dodatno Go 1.25+ ter Node.js 22.12+ in npm |
+| Lokalni razvoj | Dodatno Go 1.26.11+ ter Node.js 22.12+ in npm |
 
 Ukazi spodaj so za terminal macOS/Linux. Izhodišče je vedno **korenska mapa repozitorija**,
 razen kjer blok izrecno začne s `cd backend` ali `cd frontend`.
