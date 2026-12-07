@@ -37,8 +37,7 @@ export function bookingRequest(selection) {
 
 const parkingStatuses = ['BOOKED', 'FULL', 'FAILED']
 
-// withParking (US-13): API rezervira mizo in nato prosto parkirno mesto za
-// isti termin. Miza ostane rezervirana tudi, če parkirišča ni (status FULL).
+// withParking (US-13): miza ostane rezervirana, tudi ce parkirisca ni.
 export async function createBooking(selection, {
   token, logout, apiBaseUrl, fetchImpl = fetch, withParking = false,
 } = {}) {
@@ -64,7 +63,7 @@ export async function createBooking(selection, {
   const parking = body.parking
   if (withParking && (!parkingStatuses.includes(parking?.status) || (parking.status === 'BOOKED' &&
       (parking.reservation?.status !== 'CONFIRMED' || !/^\d{4}$/.test(parking.check_in_pin || ''))))) {
-    throw new Error('Strežnik ni vrnil veljavnega odgovora o parkirnem mestu. Preveri Moje rezervacije.')
+    throw new Error('Streznik ni vrnil veljavnega odgovora o parkirnem mestu. Preveri Moje rezervacije.')
   }
   return { ...body, resource: selection.resource }
 }

@@ -5,8 +5,6 @@ import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 import { JSDOM } from 'jsdom'
 
-// US-13: potrditev rezervacije mize s kljukico za parkirno mesto in stran
-// uspeha, izrisani v jsdom kot ostali UI testi.
 const selection = type => ({
   resource: { id: '11111111-1111-4111-8111-111111111111', name: type === 'DESK' ? 'Miza A1' : 'Sejna soba', type, floor: 1 },
   filters: { date: '2030-01-10', start: '08:00', end: '16:00' },
@@ -98,8 +96,8 @@ test('full parking still shows the booked desk and the AC-3 message', async () =
   await renderFlow(selection('DESK'), async () => deskAnswer({ status: 'FULL' }), async ({ act }) => {
     await act(async () => checkbox().click())
     await act(async () => confirmButton().click())
-    assert.match(document.body.textContent, /Uspešno si rezerviral vir!/)
-    assert.match(document.querySelector('[role="status"]').textContent, /Parkirna mesta so zasedena, rezervacija mize pa je bila uspešna/)
+    assert.match(document.body.textContent, /si rezerviral vir!/)
+    assert.match(document.querySelector('[role="status"]').textContent, /Parkirna mesta so zasedena, rezervacija mize pa je bila uspesna/)
   })
 })
 

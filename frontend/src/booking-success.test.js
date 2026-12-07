@@ -22,7 +22,7 @@ test('missing PIN or mismatched resource never renders fake confirmation',()=>{
 test('parking details: booked spot with its own PIN, or the AC-3 message',()=>{
   const booked=parkingDetails({booking:{parking:{status:'BOOKED',reservation:{id:'p-1'},check_in_pin:'0007',resource:{name:'Parkirno mesto P1',floor:0}}}})
   assert.deepEqual(booked,{status:'BOOKED',id:'p-1',pin:'0007',resourceName:'Parkirno mesto P1',floor:0})
-  assert.equal(parkingDetails({booking:{parking:{status:'FULL'}}}).message,'Parkirna mesta so zasedena, rezervacija mize pa je bila uspešna.')
+  assert.equal(parkingDetails({booking:{parking:{status:'FULL'}}}).message,'Parkirna mesta so zasedena, rezervacija mize pa je bila uspesna.')
   assert.match(parkingDetails({booking:{parking:{status:'FAILED'}}}).message,/posebej/)
   assert.equal(parkingDetails(state),null)
 })

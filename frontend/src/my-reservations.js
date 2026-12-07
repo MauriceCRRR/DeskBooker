@@ -30,8 +30,7 @@ export function splitReservations(reservations, now = new Date()) {
   }
 }
 
-// US-13: lastna miza in parkirno mesto z enakim terminom sta povezani
-// rezervaciji. Preklicane se ne povezujejo.
+// US-13: nepreklicana miza in parkirno mesto z enakim terminom sta povezana.
 const linkedType = { DESK: 'PARKING_SPOT', PARKING_SPOT: 'DESK' }
 
 export function linkedReservation(reservation, reservations) {

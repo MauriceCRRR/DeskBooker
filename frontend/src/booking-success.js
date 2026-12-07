@@ -12,11 +12,11 @@ export function confirmedBookingDetails(state) {
 }
 
 export const parkingMessages = Object.freeze({
-  FULL: 'Parkirna mesta so zasedena, rezervacija mize pa je bila uspešna.',
-  FAILED: 'Parkirnega mesta ni bilo mogoče rezervirati, rezervacija mize pa je bila uspešna. Parkirno mesto lahko rezerviraš posebej.',
+  FULL: 'Parkirna mesta so zasedena, rezervacija mize pa je bila uspesna.',
+  FAILED: 'Parkirnega mesta ni bilo mogoce rezervirati, rezervacija mize pa je bila uspesna. Parkirno mesto lahko rezerviras posebej.',
 })
 
-// US-13: kaj prikazati o parkirnem mestu; null, če ga uporabnik ni izbral.
+// US-13: kaj prikazati o parkirnem mestu; null, ce ga uporabnik ni izbral.
 export function parkingDetails(state) {
   const parking = state?.booking?.parking
   if (!parking) return null
