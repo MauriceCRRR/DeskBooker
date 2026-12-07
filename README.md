@@ -241,8 +241,9 @@ ločeni testni bazi**, nikoli na svoji razvojni ali produkcijski bazi.
 Iste ukaze (skupaj z `npm run lint`, `gofmt` in integracijskim testom na PostgreSQL)
 samodejno izvaja GitHub Actions ob vsakem PR-ju; `main` sprejme samo PR z zelenimi
 `lint`, `build` in `test`. Navodila za ločeno PostgreSQL testno bazo in Docker smoke
-preizkus so v [CI/CD dokumentaciji](docs/ci.md). Ob PR-ju v `main` tečejo še E2E testi v brskalniku ter preverjanja kakovosti in
-varnosti: [kakovost in varnost](docs/kakovost.md). Docker smoke skripta ustvarja testni račun;
+preizkus so v [CI/CD dokumentaciji](docs/ci.md). Ob PR-ju v `main` tečejo še E2E testi
+v brskalniku ter preverjanja kakovosti in varnosti: [kakovost in varnost](docs/kakovost.md).
+Docker smoke skripta ustvarja testni račun;
 uporabi jo samo v izoliranem testnem okolju.
 
 ### Ročni preizkus MVP-ja

@@ -62,7 +62,7 @@ Tako stare težave ne blokirajo novega dela, nova koda pa mora biti čista.
 | `REPOSITORY_SEMGREP` | spremenjene datoteke | `.semgrep/bliznjice.yml` | bližnjice (spodaj) |
 
 `jscpd` izpusti teste, migracije, SQL skripte, lock datoteke in dokumentacijo,
-ker je tam podobnost pričakovana. Ob uvedbi je bila podvojenost 1,06 %.
+ker je tam podobnost pričakovana. Ob uvedbi je bila podvojenost 1,30 % (7 klonov v Go kodi).
 
 ### Pravila proti bližnjicam (`.semgrep/bliznjice.yml`)
 
@@ -76,9 +76,10 @@ ker je tam podobnost pričakovana. Ob uvedbi je bila podvojenost 1,06 %.
 | `ni-implementirano-go` | Go | `panic("not implemented")`, `errors.New("TODO")` |
 
 Pravila sem preizkusil na namenskih slabih primerih (vsa so se sprožila) in na
-obstoječi kodi. Obstoječa koda ima en prazen `catch` v
+obstoječi kodi. Obstoječa koda ima en `catch` samo s komentarjem v
 `frontend/src/auth-session.js:18`; ker se pravila uporabijo le za spremenjene
-datoteke, ta PR ne pade, sprememba te datoteke pa bo zahtevala popravek.
+datoteke, ta PR ne pade. Ob spremembi te datoteke je treba napako obravnavati ali
+namerno izjemo označiti z `// nosemgrep: prazen-catch` in razlogom.
 
 ## Varnost (`quality.yml`, job `varnost`)
 
@@ -126,9 +127,10 @@ izvedel na tem PR-ju; poročilo je v komentarju PR-ja.
   posodobiti `go` v `backend/go.mod`, sliko `golang:1.25-alpine` v
   `backend/Dockerfile` in zahtevo v README. To ni del te naloge, ker posega v
   gradnjo iz naloge 5.
-- Obstoječa koda ima 11 napak ESLint (npr. kompleksnost
-  `ResourceSearchPage`, neuporabljen uvoz `Navigate` v `ManagerRoute.jsx`).
-  Pokažejo se, ko PR spremeni te datoteke.
+- Obstoječi frontend ima 9 napak ESLint po teh pravilih, vse zaradi
+  kompleksnosti nad 15 (npr. `ResourceSearchPage`, `validateSearchFilters`).
+  Pokažejo se, ko PR spremeni te datoteke. `frontend/eslint.config.js` iz
+  naloge 5 ostane za `npm run lint`; korenski `eslint.config.js` uporablja MegaLinter.
 - Skript za varnostno poročilo in pregled agentov se izvede iz kode PR-ja.
   Job ima le pravico za branje, zato spremenjen skript ne more pisati v
   repozitorij; lahko pa skrije najdbe, zato mora spremembe teh skript
