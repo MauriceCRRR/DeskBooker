@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Požene vse preverbe pred oddajo in izpiše povzetek. Ne spreminja datotek.
+# Pozene vse preverbe pred oddajo in izpise povzetek. Ne spreminja datotek.
 # Uporaba (iz korena repozitorija): bash .claude/skills/preveri-pred-oddajo/preveri.sh
 
 koren="$(git rev-parse --show-toplevel)" || exit 2
@@ -19,12 +19,11 @@ pozeni() { # pozeni <ime> <mapa> <ukaz...>
   fi
 }
 
-# gofmt -l izpiše neoblikovane datoteke; prazen izpis pomeni uspeh.
 preveri_gofmt() {
   local neoblikovane
   neoblikovane="$(gofmt -l .)"
   [ -z "$neoblikovane" ] && return 0
-  echo "Neoblikovane datoteke (poženi gofmt -w):"
+  echo "Neoblikovane datoteke (pozeni gofmt -w):"
   echo "$neoblikovane"
   return 1
 }

@@ -48,7 +48,7 @@ export default function MyReservationsPage() {
     loadMyReservations({ token, logout, apiBaseUrl, signal: controller.signal }).then(list => {
       if (!controller.signal.aborted) setReservations(list)
     }).catch(() => {
-      if (!controller.signal.aborted) setError('Rezervacij ni mogoče naložiti. Poskusi znova.')
+      if (!controller.signal.aborted) setError('Rezervacij ni mogoce naloziti. Poskusi znova.')
     })
     return () => controller.abort()
   }, [token, logout, apiBaseUrl, reload])
@@ -59,12 +59,11 @@ export default function MyReservationsPage() {
     try {
       await cancelReservation(id, { token, logout, apiBaseUrl })
     } catch (err) {
-      // TypeError pomeni, da zahteva sploh ni prišla do strežnika.
-      setError(err instanceof TypeError ? 'Povezava s strežnikom ni uspela. Poskusi znova.' : err.message)
+      setError(err instanceof TypeError ? 'Povezava s streznikom ni uspela. Poskusi znova.' : err.message)
     }
     setCancelling(false)
     setConfirmingId(null)
-    refresh() // tudi po zavrnitvi: stanje na strežniku se je morda spremenilo
+    refresh()
   }
 
   if (!reservations) {
@@ -80,27 +79,27 @@ export default function MyReservationsPage() {
         <div>
           <span className="eyebrow">Tvoji termini</span>
           <h1>Moje rezervacije</h1>
-          <p>Pregled aktivnih in preteklih rezervacij. Če ne prideš, rezervacijo prekliči, da se vir sprosti.</p>
+          <p>Pregled aktivnih in preteklih rezervacij. Ce ne prides, rezervacijo preklici, da se vir sprosti.</p>
         </div>
         <ButtonLink to={paths.search} variant="secondary">Nova rezervacija</ButtonLink>
       </div>
-      {error && <p role="alert">{error} <Button variant="ghost" onClick={() => { setError(''); refresh() }}>Osveži seznam</Button></p>}
+      {error && <p role="alert">{error} <Button variant="ghost" onClick={() => { setError(''); refresh() }}>Osvezi seznam</Button></p>}
 
       <section aria-labelledby="active-title">
         <div className="section-heading"><h2 id="active-title">Aktivne rezervacije</h2></div>
-        {active.length === 0 && <p>Nimaš aktivnih rezervacij. <Link to={paths.search}>Poišči prost vir</Link>.</p>}
+        {active.length === 0 && <p>Nimas aktivnih rezervacij. <Link to={paths.search}>Poisci prost vir</Link>.</p>}
         <div className="resource-grid">
           {active.map(reservation => (
             <ReservationCard key={reservation.id} reservation={reservation}>
               {reservation.status === 'CONFIRMED' && <p><Link to={checkInPath(reservation.id)}>Odpri check-in</Link></p>}
               {canCancel(reservation) && (confirmingId === reservation.id ? (
                 <div role="group" aria-label="Potrditev preklica">
-                  <p>Res želiš preklicati to rezervacijo?</p>
-                  <Button disabled={cancelling} onClick={() => cancel(reservation.id)}>Da, prekliči</Button>{' '}
+                  <p>Res zelis preklicati to rezervacijo?</p>
+                  <Button disabled={cancelling} onClick={() => cancel(reservation.id)}>Da, preklici</Button>{' '}
                   <Button variant="ghost" disabled={cancelling} onClick={() => setConfirmingId(null)}>Ne</Button>
                 </div>
               ) : (
-                <Button variant="secondary" onClick={() => setConfirmingId(reservation.id)}>Prekliči rezervacijo</Button>
+                <Button variant="secondary" onClick={() => setConfirmingId(reservation.id)}>Preklici rezervacijo</Button>
               ))}
             </ReservationCard>
           ))}
@@ -109,7 +108,7 @@ export default function MyReservationsPage() {
 
       <section aria-labelledby="history-title">
         <div className="section-heading"><h2 id="history-title">Zgodovina</h2></div>
-        {history.length === 0 && <p>V zgodovini še ni rezervacij.</p>}
+        {history.length === 0 && <p>V zgodovini se ni rezervacij.</p>}
         <div className="resource-grid">
           {history.map(reservation => <ReservationCard key={reservation.id} reservation={reservation} />)}
         </div>

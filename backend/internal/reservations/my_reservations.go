@@ -63,7 +63,7 @@ func CancelHandler(store CancelStore) gin.HandlerFunc {
 		case errors.Is(err, pgx.ErrNoRows):
 			fail(c, 404, "reservation_not_found", "Reservation not found")
 		case errors.Is(err, repository.ErrCancelNotAllowed):
-			fail(c, 409, "cancel_not_allowed", "Rezervacije v tem stanju ni mogoče preklicati")
+			fail(c, 409, "cancel_not_allowed", "Reservation can no longer be cancelled")
 		case err != nil:
 			fail(c, 500, "cancel_failed", "Could not cancel reservation")
 		default:

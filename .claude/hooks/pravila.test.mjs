@@ -32,7 +32,7 @@ test('blokira nevarne ukaze', () => {
   ]) assert.ok(bash(ukaz), ukaz)
 })
 
-test('običajnih ukazov ne ovira', () => {
+test('obicajnih ukazov ne ovira', () => {
   for (const ukaz of [
     'go test ./...', 'npm test', 'git push origin feature/x', 'git status', 'rm dist/app.js',
     'docker compose down', 'docker compose up -d postgres', 'go run ./cmd/migrate up',
