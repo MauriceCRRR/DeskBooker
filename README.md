@@ -1,5 +1,13 @@
 # DeskBooker
 
+[![CI/CD](https://github.com/MauriceCRRR/DeskBooker/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/MauriceCRRR/DeskBooker/actions/workflows/ci-cd.yml)
+
+**Produkcija (frontend):** https://mauricecrrr.github.io/DeskBooker/ ·
+**Pregled projekta:** [docs/07-pregled-projekta.md](docs/07-pregled-projekta.md)
+
+CI/CD stopnje (`.github/workflows/ci-cd.yml`): **lint** → **build** → **test** ob vsakem PR-ju in pushu na `main`;
+**deploy** samo po združitvi na `main`, ko so vse tri uspešne. Podrobnosti: [docs/ci.md](docs/ci.md).
+
 Sistem za rezervacijo delovnih mest, sejnih sob in parkirnih mest v hibridni pisarni.
 React aplikacija uporablja Go REST API in PostgreSQL. MVP vključuje registracijo in
 prijavo, upravljanje virov, iskanje razpoložljivosti, rezervacije s PIN check-inom,
@@ -230,10 +238,10 @@ npm run build
 Ta izvaja migracije in podatkovne spremembe, zato ga izvajaj **samo na prazni,
 ločeni testni bazi**, nikoli na svoji razvojni ali produkcijski bazi.
 
-CI/CD je odložen do naslednje naloge; ob pushu in PR-ju se testi ali gradnje
-ne zaganjajo samodejno. Zgornje ukaze izvedi ročno pred združevanjem sprememb.
-Navodila za ločeno PostgreSQL testno bazo in Docker smoke preizkus so v
-[ročnem preverjanju](docs/ci.md). Docker smoke skripta ustvarja testni račun;
+Iste ukaze (skupaj z `npm run lint`, `gofmt` in integracijskim testom na PostgreSQL)
+samodejno izvaja GitHub Actions ob vsakem PR-ju; `main` sprejme samo PR z zelenimi
+`lint`, `build` in `test`. Navodila za ločeno PostgreSQL testno bazo in Docker smoke
+preizkus so v [CI/CD dokumentaciji](docs/ci.md). Docker smoke skripta ustvarja testni račun;
 uporabi jo samo v izoliranem testnem okolju.
 
 ### Ročni preizkus MVP-ja
