@@ -32,7 +32,7 @@ spreminja rezervacije. Preklicane in zaključene rezervacije so zavrnjene.
 
 `GET /api/reservations/:id` vrne lastniku podatke rezervacije in vira
 brez PIN kode. Omogoča osveževanje strani check-in-a; seznam vseh
-rezervacij in preklic sta ločeni zahtevi DB-076–DB-079.
+rezervacij in preklic sta opisana v [my-reservations.md](my-reservations.md).
 
 `CHECKED_IN` blokira prekrivajoče termine v omejitvi PostgreSQL,
 iskanju virov in preverjanju razpoložljivosti. Migracija down vrne

@@ -273,6 +273,24 @@ Podrobna pravila in preizkusi: [check-in](docs/check-in.md),
 | V kategoriji ni virov | Dodaj aktiven vir ustreznega tipa; pri časovnih filtrih preveri zasedenost. |
 | CORS pri lokalnem razvoju | Izvor brskalnika se mora ujemati z `CORS_ALLOWED_ORIGINS`; `localhost` in `127.0.0.1` sta različna izvora. |
 
+## Agentno programiranje
+
+Repozitorij je pripravljen za delo z AI agentom (Claude Code):
+
+- [`AGENTS.md`](AGENTS.md) so kratka navodila za agente (struktura, ukazi,
+  dogovori, meje dovoljenj); [`CLAUDE.md`](CLAUDE.md) jih samo uvozi.
+- Veščini v `.claude/skills/`: `spec-zgodba` (specifikacija pred kodo) in
+  `preveri-pred-oddajo` (vse preverbe pred PR-jem).
+- Kavlja v `.claude/hooks/`: samodejni `gofmt` po urejanju ter blokada datotek
+  `.env*` in nevarnih ukazov.
+- MCP strežnik `deskbooker-db` v `.mcp.json` za branje sheme razvojne baze;
+  geslo je samo v spremenljivki okolja `DESKBOOKER_DEV_DATABASE_URL`.
+- Specifikacije zgodb, ki jih je delal agent, so v [`docs/specs/`](docs/specs/).
+
+Nastavitev MCP, dejanska uporaba veščin in orodij, opravljeni testi ter
+popravki med delom so opisani v
+[docs/agentno-programiranje.md](docs/agentno-programiranje.md).
+
 ## Struktura projekta in nadaljnja dokumentacija
 
 | Pot | Vsebina |
@@ -283,6 +301,7 @@ Podrobna pravila in preizkusi: [check-in](docs/check-in.md),
 | [`docs/docker.md`](docs/docker.md) | Podrobna Docker navodila in ohranitev podatkov |
 | [`docs/04-arhitektura-in-tehnoloski-sklad.md`](docs/04-arhitektura-in-tehnoloski-sklad.md) | Arhitektura in tehnološki sklad |
 | [`docs/05-uporabniske-zgodbe.md`](docs/05-uporabniske-zgodbe.md) | Uporabniške zgodbe |
+| [`docs/specs/`](docs/specs/) | Specifikacije, načrti in naloge posameznih zgodb |
 
 Navodila opisujejo lokalni zagon MVP-ja. Javna namestitev potrebuje tudi HTTPS,
 produkcijsko upravljanje skrivnosti in varnostne kopije baze.

@@ -50,18 +50,19 @@ v glavnem README-ju.
 | `/search` | Iskanje po vseh vrstah virov |
 | `/reservations/confirm`, `/reservations/success` | Potrditev izbora in rezultat rezervacije s PIN-om |
 | `/reservations/:id/check-in` | Check-in lastne rezervacije |
+| `/my-reservations` | Aktivne rezervacije, zgodovina in preklic lastne rezervacije |
 | `/admin/resources`, `/admin/resources/new`, `/admin/resources/:id/edit` | Upravljanje virov za vodjo in administratorja |
 | `/analytics` | Analitika in CSV za vodjo in administratorja |
 | `/admin/users` | Administracija uporabnikov samo za administratorja |
 
-Zavihka `/equipment` in `/my-reservations` sta še predstavitvena; ne predstavljata
-končanega samostojnega rezerviranja opreme ali pregleda lastnih rezervacij.
-Rezerviranje desk/sejnih sob/parkirišč in dostop do check-ina uporabljata zgornje poti.
+Zavihek `/equipment` je še predstavitven; ne predstavlja končanega samostojnega
+rezerviranja opreme. Rezerviranje desk/sejnih sob/parkirišč in dostop do check-ina
+uporabljata zgornje poti.
 
 JWT je shranjen v `sessionStorage` trenutnega zavihka in velja 15 minut. Ob HTTP 401
 se seja odstrani, HTTP 403 pomeni manjkajoče pravice. Zaščito vedno uveljavlja tudi API.
 PIN uspešne rezervacije je v začasnem Router state; po osvežitvi zaslona lahko izgine.
 
 Podrobnosti: [kategorije virov](../docs/resource-categories.md),
-[check-in](../docs/check-in.md), [analitika](../docs/analytics.md) in
+[moje rezervacije](../docs/my-reservations.md), [check-in](../docs/check-in.md), [analitika](../docs/analytics.md) in
 [administracija uporabnikov](../docs/user-administration.md).
