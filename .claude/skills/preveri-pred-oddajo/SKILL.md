@@ -22,10 +22,11 @@ allowed-tools: Bash(bash .claude/skills/preveri-pred-oddajo/preveri.sh), Bash(gi
 4. Preveri še ročno:
    - `git status --short`: v spremembah ni `.env`, `dist/`, `node_modules/`;
    - `git diff --stat`: ni naključnih sprememb zunaj obsega naloge;
-   - nov frontend test je na seznamu skripte `test` v `frontend/package.json`;
+   - nov frontend test je na seznamu skript `test` in `test:coverage` v `frontend/package.json`;
    - naloge v `docs/specs/.../tasks.md` so odkljukane.
 5. Poročaj s tabelo: preverba, rezultat, opomba. Jasno povej, česa nisi
    preveril (npr. integracijski testi brez testne baze so preskočeni).
 
-Skripta ne spreminja datotek: `gofmt` samo izpiše neoblikovane datoteke in
-upošteva le Go datoteke, ki so nove ali spremenjene glede na `origin/main`.
+Skripta ne spreminja datotek: `gofmt` samo izpiše neoblikovane datoteke.
+Iste preverbe izvaja CI (`.github/workflows/ci-cd.yml`), zato lokalno zelen
+rezultat pomeni, da bo PR najverjetneje zelen tudi tam.

@@ -73,5 +73,5 @@ Ni potrebna. Status `CANCELLED` in vsi potrebni indeksi že obstajajo.
 
 - Pot `GET /api/reservations` deli predpono s `POST /api/reservations` in
   `GET /api/reservations/:id`; Gin to podpira, preveri pa se s testom routerja.
-- Naloga 5 (CI) vzporedno spreminja `frontend/package.json`. Seznam testov v
-  skripti `test` je ena dolga vrstica, zato je tam možen konflikt pri združevanju.
+- Seznam testov v `frontend/package.json` je naveden dvakrat (`test` in
+  `test:coverage`); nov test mora biti v obeh, sicer ga CI ne izvede.

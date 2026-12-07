@@ -19,27 +19,21 @@ pozeni() { # pozeni <ime> <mapa> <ukaz...>
   fi
 }
 
-# gofmt preveri samo Go datoteke, ki so nove ali spremenjene glede na origin/main.
-# Starih neoblikovanih datotek namenoma ne preoblikujemo (glej AGENTS.md).
+# gofmt -l izpiše neoblikovane datoteke; prazen izpis pomeni uspeh.
 preveri_gofmt() {
-  local datoteke neoblikovane
-  datoteke="$( (git diff --name-only --diff-filter=AM origin/main -- '*.go'
-    git ls-files --others --exclude-standard -- '*.go') | sort -u)"
-  [ -z "$datoteke" ] && return 0
-  neoblikovane="$(echo "$datoteke" | xargs gofmt -l)"
+  local neoblikovane
+  neoblikovane="$(gofmt -l .)"
   [ -z "$neoblikovane" ] && return 0
   echo "Neoblikovane datoteke (poženi gofmt -w):"
   echo "$neoblikovane"
   return 1
 }
 
-ima_lint() { grep -q '"lint"' "$koren/frontend/package.json"; }
-
-pozeni "gofmt (spremenjene datoteke)" . preveri_gofmt
+pozeni "gofmt" backend preveri_gofmt
 pozeni "go vet" backend go vet ./...
 pozeni "go test" backend go test ./...
 pozeni "go build" backend go build ./...
-if ima_lint; then pozeni "npm run lint" frontend npm run lint; fi
+pozeni "npm run lint" frontend npm run lint
 pozeni "npm test" frontend npm test
 pozeni "npm run build" frontend npm run build
 if [ -f "$koren/mcp-server/package.json" ]; then

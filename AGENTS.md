@@ -28,7 +28,7 @@ kar agent potrebuje pri vsaki nalogi.
 Backend (vedno iz mape `backend`):
 
 ```bash
-gofmt -l .            # oblika; izpis mora biti prazen za datoteke, ki si jih dodal
+gofmt -l .            # oblika; izpis mora biti prazen
 go vet ./...          # lint
 go test ./...         # testi (integracijski se brez testne baze preskočijo)
 go build ./...
@@ -39,12 +39,13 @@ Frontend (vedno iz mape `frontend`):
 
 ```bash
 npm ci
+npm run lint          # ESLint
 npm test              # node --test, seznam datotek je v package.json
 npm run build
 npm run dev           # http://localhost:5173
 ```
 
-Če v `frontend/package.json` obstaja skripta `lint`, poženi tudi `npm run lint`.
+Iste preverbe izvaja CI ob vsakem PR-ju (`.github/workflows/ci-cd.yml`, opis v `docs/ci.md`).
 Baza za lokalni razvoj: `docker compose up -d postgres` iz korena. Zagon celote
 in nastavitve `.env` opisuje `README.md`.
 
@@ -71,9 +72,9 @@ in nastavitve `.env` opisuje `README.md`.
 - Vsak handler ima test z lažno shrambo (vzorec: `reservations/check_in_test.go`).
 - Frontend: klic API-ja gre v `src/<ime>-api.js` prek `authorizedFetch`, čista
   logika v svojo datoteko s testom, stran v `src/components/`.
-- Nov test dodaj na seznam v skripti `test` v `frontend/package.json`, sicer se ne izvede.
-- Nove Go datoteke morajo biti oblikovane z `gofmt`. Nekatere stare datoteke niso;
-  teh ne preoblikuj v celoti, ker to skrije dejansko spremembo v diffu.
+- Nov frontend test dodaj na seznam v skriptah `test` in `test:coverage` v
+  `frontend/package.json`, sicer se ne izvede.
+- Go koda mora biti oblikovana z `gofmt`; CI neoblikovano kodo zavrne.
 - Nove odvisnosti samo, če brez njih ne gre, in jih omeni v opisu PR-ja.
 
 ## Meje dovoljenj
