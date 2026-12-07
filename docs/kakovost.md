@@ -118,6 +118,24 @@ ADR-je v `docs/adr/` in povezano specifikacijo, nato poda tabelo neskladij z
 mestom in predlogom popravka. Nejasna pravila označi kot dvoumnost. Skill sem
 izvedel na tem PR-ju; poročilo je v komentarju PR-ja.
 
+## Kaj je bilo preverjeno (7. 12. 2026, PR #2 v forku)
+
+- E2E: vseh 5 testov je uspelo lokalno in v GitHub Actions
+  ([zagon 47911637493](https://github.com/MauriceCRRR/DeskBooker/actions/runs/47911637493)).
+- Padel test: začasna namerna napaka (commit `0dbafa4`, nato revert) je ustavila
+  preverjanje, naložila artifact s `video.webm`, sliko in sledjo ter v PR dodala
+  komentar s povezavo ([zagon 47912313181](https://github.com/MauriceCRRR/DeskBooker/actions/runs/47912313181)).
+- MegaLinter: ESLint in Semgrep pravila sta pregledala 8 spremenjenih datotek, brez napak.
+  MegaLinter izpis jscpd prikaže le ob napaki; zato sem njegov ustvarjeni
+  `jscpd-config.json` ponovil lokalno: 110 datotek, 1,30 % (pod 3 %), pri pragu 1 % pade.
+- Pravila proti bližnjicam so sprožila vse namerne slabe primere (JS in Go),
+  pogojen `t.Skip` in `catch` z obravnavo pa ne.
+- Varnost: Semgrep brez najdb; Trivy 17 HIGH v backendu, job pade, tabela s
+  popravki je v komentarju PR-ja.
+- Pregled agent konfiguracije je pregledal `SKILL.md` brez najdb in objavil komentar;
+  na namenskih slabih primerih je našel vse vrste težav.
+- `ci-cd.yml` iz naloge 5 ostane zelen na tej veji.
+
 ## Znane vrzeli
 
 - **Trivy najde 17 ranljivosti HIGH** v `golang.org/x/crypto` v0.45.0 in
