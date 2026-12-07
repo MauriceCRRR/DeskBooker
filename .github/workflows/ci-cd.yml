@@ -68,11 +68,9 @@ jobs:
           npm ci
           npm run build
           cp dist/index.html dist/404.html   # SPA routes such as /desks work after a reload
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-pages-artifact@v5
         with:
-          name: frontend-dist
           path: frontend/dist
-          if-no-files-found: error
 
       - uses: actions/setup-go@v7
         with:
@@ -168,18 +166,11 @@ jobs:
       # The deploy job reuses the artifacts from the build job; it never rebuilds.
       - uses: actions/download-artifact@v8
         with:
-          name: frontend-dist
-          path: frontend-dist
-      - uses: actions/download-artifact@v8
-        with:
           name: backend-release
           path: backend-release
 
       - name: Deploy frontend to GitHub Pages
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: frontend-dist
-      - id: pages
+        id: pages
         uses: actions/deploy-pages@v5
 
       - name: Publish backend image to GitHub Container Registry
