@@ -1,4 +1,3 @@
-import { Navigate } from 'react-router-dom'
 import { useAuth } from '../AuthContext.jsx'
 import { canManageResources } from '../resource-permissions.js'
 import { paths } from '../routes.js'

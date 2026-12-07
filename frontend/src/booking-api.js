@@ -46,9 +46,9 @@ export async function createBooking(selection, {
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
     })
   } catch (error) {
-    if (error.status === 409) throw new Error('Izbrani termin je že zaseden. Izberi drugega.')
-    if (error.status === 400) throw new Error('Termin ni veljaven. Preveri datum in čas.')
-    if (error.status === 404) throw new Error('Izbrani vir ni več na voljo.')
+    if (error.status === 409) throw new Error('Izbrani termin je že zaseden. Izberi drugega.', { cause: error })
+    if (error.status === 400) throw new Error('Termin ni veljaven. Preveri datum in čas.', { cause: error })
+    if (error.status === 404) throw new Error('Izbrani vir ni več na voljo.', { cause: error })
     throw error
   }
   const body = await response.json()
