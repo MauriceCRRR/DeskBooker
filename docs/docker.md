@@ -75,7 +75,7 @@ HTTPS in ustrezno upravljanje produkcijskih skrivnosti.
 Celotno okolje preveri ročno: zgradi in zaženi storitve, preveri stanje migracij,
 prijavo, zaščiten API prek nginx proxyja ter osvežitev SPA podstrani.
 Za Docker smoke skripto uporabi ločeno testno okolje po [navodilih](ci.md).
-Samodejni CI/CD je odložen do naslednje naloge.
+Samodejne preveritve ob PR-ju opisuje [ci.md](ci.md).
 
 Ročno preveri obstoječo prijavo, prikaz dejanskih virov in rezervacijo. Po ponovnem
 zagonu morajo uporabniki in rezervacije ostati v bazi.

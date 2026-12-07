@@ -1,67 +1,40 @@
-# Ročno preverjanje – CI/CD je odložen
+# CI/CD
 
-Workflow `.github/workflows/ci.yml` je odstranjen. GitHub ob pushu ali PR-ju
-ne izvaja več samodejnih testov, gradenj ali nameščanja aplikacije.
-CI/CD bo dodan pri naslednji nalogi. Pretekli zagoni ostanejo v GitHub zgodovini.
+Workflow: [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml).
+Teče ob vsakem pull requestu in ob vsakem pushu na `main`.
 
-## Frontend in Go
+| Stopnja | Kaj naredi | Frontend | Backend |
+| --- | --- | --- | --- |
+| `lint` | statična analiza | ESLint (`npm run lint`) | `gofmt -l` + `go vet` |
+| `build` | gradnja in pakiranje | `vite build` → artefakt `frontend-dist` | Linux binarki `server`, `migrate` + `migrations/` → artefakt `backend-release` |
+| `test` | testi in pokritost | `node --test` s pokritostjo (lcov) | `go test -race` s pokritostjo; integracijski test na PostgreSQL 17 (service container) |
+| `deploy` | namestitev | GitHub Pages | slika `ghcr.io/mauricecrrr/deskbooker-backend` |
 
-Iz korena projekta:
+- `lint`, `build` in `test` so ločeni in obvezni (branch protection na `main`).
+- Odvisnosti se predpomnijo (`setup-node` npm cache, `setup-go` modul/gradbeni cache).
+- Poročila pokritosti so arhivirana kot artefakt `coverage` (`lcov.info`, `coverage.out`, `coverage.html`).
+- `deploy` teče **samo po združitvi na `main`** in samo, če so vse tri stopnje uspešne.
+  Uporabi artefakte iz `build` brez ponovne gradnje, v GitHub okolju `production`.
+- Skrivnosti so samo v okolju `production` (npr. `BACKEND_DEPLOY_HOOK_URL`).
+  Javne nastavitve frontenda so repo spremenljivke `API_BASE_URL` in `REGISTRATION_EMAIL_DOMAIN`.
+
+## Lokalno enako kot v CI
 
 ```bash
-cd frontend
-npm ci
-npm test
-npm run build
-cd ../backend
-go mod download
-go test ./...
-go vet ./...
-go build ./...
+cd frontend && npm ci && npm run lint && npm run test:coverage && npm run build
+cd ../backend && gofmt -l . && go vet ./... && go test ./... && go build ./...
 ```
 
-Brez `CHECK_IN_TEST_DATABASE_URL` se integracijski test s pravo bazo preskoči.
-
-## PostgreSQL integracija
-
-Potrebuješ prazno namensko PostgreSQL 17 bazo. Test sam izvaja migracije in
-podatkovne spremembe, zato ne uporabi razvojne ali produkcijske baze.
-V terminalu nastavi `CHECK_IN_TEST_DATABASE_URL` na povezovalni niz te ločene baze,
-nato iz `backend` izvedi:
+Integracijski test s pravo bazo se brez `CHECK_IN_TEST_DATABASE_URL` preskoči. Uporabi samo
+prazno, ločeno testno bazo:
 
 ```bash
 go test -race ./internal/repository -run TestCheckInIntegration -count=1 -v
 ```
 
-Za vsak ponovni zagon pripravi prazno testno bazo. Preizkus pokriva rezervacije,
-sočasne zahteve, check-in, no-show sproščanje, analitiko, pravice in dejanske vire.
-
 ## Docker smoke
 
-Skripta `scripts/docker-smoke.py` ostane na voljo za ročno preverjanje.
-Ustvari testnega zaposlenega z e-naslovom `compose-smoke@<domena>` in testnim geslom,
-zato jo uporabi samo v ločenem testnem checkoutu z lastnim Compose project imenom,
-lastnim `.env` in praznim podatkovnim volume. Vrata 5173, 8080 in izbrana vrata baze
-morajo biti prosta. Ne izvajaj je na običajnem MVP okolju.
-
-Iz korena tega testnega checkouta najprej nastavi ločeno geslo baze, JWT ključ in
-domeno `example.com` v `.env`. V istem terminalu izvedi:
-
-```bash
-export COMPOSE_PROJECT_NAME=deskbooker-smoke
-export REGISTRATION_EMAIL_DOMAIN=example.com
-docker compose up -d --build --wait --wait-timeout 120
-python3 scripts/docker-smoke.py
-docker compose run --rm migrate
-docker compose down
-docker compose up -d --wait --wait-timeout 120
-python3 scripts/docker-smoke.py --existing
-docker compose down
-```
-
-Prvi zagon skripte zahteva, da testni uporabnik še ne obstaja. `--existing` preveri
-njegovo ohranitev po ponovni postavitvi. Zadnji `down` ohrani namenski testni volume.
-Skripta preveri SPA podstran, nginx proxy, povezavo z bazo, prijavo, zaščiten API
-in zavrnitev administratorskega dostopa zaposlenemu. Za novi sveži preizkus pripravi
-nov ločen testni project/volume. Pregled zdravstvenih stanj in ročni poslovni tok
-sta opisana v [Docker navodilih](docker.md) in [README-ju](../README.md).
+Skripta `scripts/docker-smoke.py` ustvari testni račun, zato jo zaganjaj samo v ločenem
+Compose projektu s svojim `.env` in praznim volume (`COMPOSE_PROJECT_NAME=deskbooker-smoke`,
+`REGISTRATION_EMAIL_DOMAIN=example.com`, nato `docker compose up -d --build --wait`,
+`python3 scripts/docker-smoke.py`, `docker compose down`). Več v [docker.md](docker.md).

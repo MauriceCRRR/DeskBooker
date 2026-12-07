@@ -31,8 +31,8 @@ func TestCORSRequests(t *testing.T) {
 	router := NewRouter(fakeDatabase{}, mustOrigins(t, ""))
 	tests := []struct {
 		name, origin, method, path, requestMethod string
-		wantCode                                 int
-		wantOrigin                               string
+		wantCode                                  int
+		wantOrigin                                string
 	}{
 		{"allowed GET", "http://localhost:5173", "GET", "/api/health", "", 200, "http://localhost:5173"},
 		{"disallowed GET", "https://evil.example", "GET", "/api/health", "", 200, ""},

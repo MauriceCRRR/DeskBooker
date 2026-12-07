@@ -1,4 +1,4 @@
-import { authorizedFetch, AuthAPIError } from './auth-api.js'
+import { authorizedFetch } from './auth-api.js'
 
 export function validateResource(values) {
   const errors = {}

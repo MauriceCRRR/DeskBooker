@@ -15,7 +15,7 @@ export function readAuthSession(storage, now = Date.now()) {
     }
     return parsed
   } catch {
-    try { storage.removeItem(key) } catch {}
+    try { storage.removeItem(key) } catch { /* storage may be unavailable */ }
     return null
   }
 }

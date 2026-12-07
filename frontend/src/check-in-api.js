@@ -27,9 +27,9 @@ export async function submitCheckIn(id, pin, options = {}) {
       body: JSON.stringify({ pin }),
     })
   } catch (error) {
-    if (error.status === 422) throw new Error('Napačna PIN koda')
-    if (error.status === 409) throw new Error('Check-in trenutno ni dovoljen. Preveri termin in stanje rezervacije.')
-    if (error.status === 404) throw new Error('Rezervacija ni na voljo.')
+    if (error.status === 422) throw new Error('Napačna PIN koda', { cause: error })
+    if (error.status === 409) throw new Error('Check-in trenutno ni dovoljen. Preveri termin in stanje rezervacije.', { cause: error })
+    if (error.status === 404) throw new Error('Rezervacija ni na voljo.', { cause: error })
     throw error
   }
   const body = await response.json()
