@@ -18,10 +18,9 @@ type Resources interface {
 	SearchResources(context.Context, models.ResourceSearch) ([]models.Resource, error)
 }
 
-// WithParkingHandler books the user's desk and then, for the same user and
-// the same time, the first free parking spot (US-13). The desk booking stands
-// even when no parking spot can be booked; parking.status says what happened:
-// BOOKED, FULL (no free spot) or FAILED (unexpected error).
+// WithParkingHandler books the user's desk and then the first free parking
+// spot for the same time (US-13). The desk booking stands either way;
+// parking.status is BOOKED, FULL or FAILED.
 func WithParkingHandler(booking Creator, resources Resources) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		c.Header("Cache-Control", "no-store")

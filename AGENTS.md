@@ -65,6 +65,8 @@ in nastavitve `.env` opisuje `README.md`.
 
 - Koda naj bo preprosta in berljiva. Brez novih abstrakcij, če jih rabi samo en klic.
 - Besedila za uporabnika so v slovenščini. Imena v kodi in JSON polja so angleška.
+- V novi programski kodi pišemo slovenske besede brez č, š, ž (c, s, z); komentarjev
+  samo toliko, kot je nujno.
 - Napaka API-ja ima vedno obliko `{"error":{"code":"...","message":"..."}}`.
 - Uporabnika handler prebere iz JWT (`c.GetString("auth_user_id")`), nikoli iz telesa zahteve.
 - Tuja rezervacija se obnaša kot neobstoječa (HTTP 404), da ne razkrijemo, da obstaja.

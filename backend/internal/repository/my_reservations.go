@@ -56,10 +56,8 @@ func (s *Store) ListMyReservations(ctx context.Context, userID string) ([]models
 }
 
 // CancelReservation cancels the user's own PENDING or CONFIRMED reservation
-// that has not ended yet. The single UPDATE is atomic: of two concurrent
-// cancellations only one matches. A cancelled reservation no longer blocks the
-// time slot, because the exclusion constraint covers only PENDING, CONFIRMED
-// and CHECKED_IN. The check-in PIN is cleared so it can be issued again.
+// that has not ended yet. A single UPDATE, so of two concurrent cancellations
+// only one succeeds; the freed slot can be booked again.
 func (s *Store) CancelReservation(ctx context.Context, id, userID string) (models.Reservation, error) {
 	saved, err := scanReservation(s.db.QueryRow(ctx,
 		"UPDATE public.reservations SET status='CANCELLED', check_in_code=NULL "+
@@ -71,8 +69,7 @@ func (s *Store) CancelReservation(ctx context.Context, id, userID string) (model
 	if !errors.Is(err, pgx.ErrNoRows) {
 		return models.Reservation{}, fmt.Errorf("cancel reservation: %w", err)
 	}
-	// Nothing was updated: either the reservation is not the user's (or does
-	// not exist), or its status or end time does not allow cancellation.
+	// Nothing updated: missing/foreign (404) or no longer cancellable (409).
 	var exists bool
 	err = s.db.QueryRow(ctx,
 		"SELECT EXISTS(SELECT 1 FROM public.reservations WHERE id=$1 AND user_id=$2)", id, userID).Scan(&exists)

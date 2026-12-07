@@ -34,7 +34,7 @@ test('cancels with POST and accepts only a server-confirmed cancellation', async
 })
 
 test('explains rejected cancellation and logs out on expired session', async () => {
-  for (const [status, message] of [[409, /ni več mogoče preklicati/], [404, /ni na voljo/]]) {
+  for (const [status, message] of [[409, /ni vec mogoce preklicati/], [404, /ni na voljo/]]) {
     await assert.rejects(cancelReservation(id, { ...options, fetchImpl: async () => new Response('{}', { status }) }), message)
   }
   let loggedOut = false
