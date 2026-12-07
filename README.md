@@ -18,7 +18,7 @@ samodejno sproščanje ob neprihodu, analitiko in administracijo uporabniških v
 | Način | Potrebuješ |
 | --- | --- |
 | Celotna aplikacija v Dockerju | Git, Docker Desktop z zagnanim Engine in Docker Compose v2 |
-| Lokalni razvoj | Dodatno Go 1.25+ ter Node.js 22.12+ in npm |
+| Lokalni razvoj | Dodatno Go 1.26.11+ ter Node.js 22.12+ in npm |
 
 Ukazi spodaj so za terminal macOS/Linux. Izhodišče je vedno **korenska mapa repozitorija**,
 razen kjer blok izrecno začne s `cd backend` ali `cd frontend`.
@@ -241,7 +241,9 @@ ločeni testni bazi**, nikoli na svoji razvojni ali produkcijski bazi.
 Iste ukaze (skupaj z `npm run lint`, `gofmt` in integracijskim testom na PostgreSQL)
 samodejno izvaja GitHub Actions ob vsakem PR-ju; `main` sprejme samo PR z zelenimi
 `lint`, `build` in `test`. Navodila za ločeno PostgreSQL testno bazo in Docker smoke
-preizkus so v [CI/CD dokumentaciji](docs/ci.md). Docker smoke skripta ustvarja testni račun;
+preizkus so v [CI/CD dokumentaciji](docs/ci.md). Ob PR-ju v `main` tečejo še E2E testi
+v brskalniku ter preverjanja kakovosti in varnosti: [kakovost in varnost](docs/kakovost.md).
+Docker smoke skripta ustvarja testni račun;
 uporabi jo samo v izoliranem testnem okolju.
 
 ### Ročni preizkus MVP-ja
@@ -297,6 +299,7 @@ popravki med delom so opisani v
 | --- | --- |
 | [`backend/`](backend/README.md) | Go API, migracije, modeli in repository |
 | [`frontend/`](frontend/README.md) | React aplikacija, filtri, administracija in UI testi |
+| [`e2e/`](e2e) | Playwright E2E testi glavnih MVP tokov |
 | [`compose.yaml`](compose.yaml) | Skupni zagon PostgreSQL, migracij, API-ja in frontenda |
 | [`docs/docker.md`](docs/docker.md) | Podrobna Docker navodila in ohranitev podatkov |
 | [`docs/04-arhitektura-in-tehnoloski-sklad.md`](docs/04-arhitektura-in-tehnoloski-sklad.md) | Arhitektura in tehnološki sklad |

@@ -1,0 +1,6 @@
+# Semgrep: ne preskoči testnih datotek, preskoči le odvisnosti in gradnjo.
+node_modules/
+dist/
+megalinter-reports/
+test-results/
+playwright-report/
