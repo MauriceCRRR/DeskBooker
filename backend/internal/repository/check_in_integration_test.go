@@ -152,4 +152,6 @@ func TestCheckInIntegration(t *testing.T) {
 
 	t.Run("my reservations and cancellation", func(t *testing.T) { testMyReservations(t, pool, owner, other) })
 
+	t.Run("colleague search", func(t *testing.T) { testColleagueSearch(t, pool) })
+
 }

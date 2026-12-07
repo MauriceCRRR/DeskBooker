@@ -69,7 +69,7 @@ Ni vključeno:
 
 | Vprašanje | Odločitev | Razlog |
 | --- | --- | --- |
-| Ali pokažemo parkirno mesto? | Ne. | Zgodba govori o tem, kje sodelavec sedi; registrska mesta niso potrebna. |
+| Ali pokažemo parkirno mesto? | Ne. | Zgodba sprašuje, kje sodelavec sedi; parkirno mesto tega ne pove. |
 | Kako daleč nazaj in naprej sme datum? | Danes do +30 dni. | AC zgodbe prepoveduje prikaz pretekle zgodovine; 30 dni zadošča za načrtovanje. |
 | Ali pokažemo oddelek? | Da, če je vpisan. | Pomaga ločiti sodelavce z enakim imenom in je službeni podatek. |
 | Ali pokažemo e-naslov? | Ne. | AC-4 zgodbe: brez osebnih stikov. |
