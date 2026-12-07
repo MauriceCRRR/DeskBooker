@@ -14,7 +14,6 @@ const initial = [
   { id: 'expired', status: 'EXPIRED', starts_at: at(-48 * hour), ends_at: at(-47 * hour), resource: resource('Miza C3') },
 ]
 
-// Stran zgradimo z esbuild in jo izrišemo v jsdom, enako kot ostali UI testi.
 async function renderPage(fetchImpl, check) {
   const dom = new JSDOM('<!doctype html><div id="root"></div>', { url: 'http://localhost/' })
   globalThis.window = dom.window
@@ -73,22 +72,22 @@ test('shows active and history lists and cancels only after confirmation', async
     assert.match(section('Zgodovina').textContent, /Potekla/)
     assert.doesNotMatch(section('Zgodovina').textContent, /Miza B12/)
     // Samo potrjena rezervacija ima gumb za preklic; prisotna in potekla ne.
-    assert.equal([...document.querySelectorAll('button')].filter(element => element.textContent === 'Prekliči rezervacijo').length, 1)
+    assert.equal([...document.querySelectorAll('button')].filter(element => element.textContent === 'Preklici rezervacijo').length, 1)
 
-    await act(async () => button('Prekliči rezervacijo').click())
-    assert.equal(posts.length, 0, 'prvi klik še ne prekliče')
+    await act(async () => button('Preklici rezervacijo').click())
+    assert.equal(posts.length, 0, 'prvi klik se ne preklice')
     await act(async () => button('Ne').click())
     assert.equal(posts.length, 0)
-    assert.ok(button('Prekliči rezervacijo'))
+    assert.ok(button('Preklici rezervacijo'))
 
-    await act(async () => button('Prekliči rezervacijo').click())
-    await act(async () => button('Da, prekliči').click())
+    await act(async () => button('Preklici rezervacijo').click())
+    await act(async () => button('Da, preklici').click())
     assert.equal(posts.length, 1)
     assert.ok(posts[0].endsWith('/reservations/confirmed/cancel'))
     assert.doesNotMatch(section('Aktivne rezervacije').textContent, /Miza B12/)
     assert.match(section('Zgodovina').textContent, /Miza B12/)
     assert.match(section('Zgodovina').textContent, /Preklicana/)
-    assert.equal(button('Prekliči rezervacijo'), undefined)
+    assert.equal(button('Preklici rezervacijo'), undefined)
   })
 })
 
@@ -100,22 +99,22 @@ test('shows server rejection and refreshes the list', async () => {
     return new Response('{}', { status: 409 })
   }
   await renderPage(fetchImpl, async ({ act }) => {
-    await act(async () => button('Prekliči rezervacijo').click())
-    await act(async () => button('Da, prekliči').click())
-    assert.match(document.querySelector('[role="alert"]').textContent, /ni več mogoče preklicati/)
+    await act(async () => button('Preklici rezervacijo').click())
+    await act(async () => button('Da, preklici').click())
+    assert.match(document.querySelector('[role="alert"]').textContent, /ni vec mogoce preklicati/)
     assert.match(section('Zgodovina').textContent, /Potekla/)
-    assert.match(section('Aktivne rezervacije').textContent, /Nimaš aktivnih rezervacij/)
+    assert.match(section('Aktivne rezervacije').textContent, /Nimas aktivnih rezervacij/)
   })
 })
 
 test('empty list and load failure have clear states', async () => {
   await renderPage(async () => Response.json({ reservations: [] }), async () => {
-    assert.match(section('Aktivne rezervacije').textContent, /Nimaš aktivnih rezervacij/)
-    assert.match(section('Zgodovina').textContent, /še ni rezervacij/)
+    assert.match(section('Aktivne rezervacije').textContent, /Nimas aktivnih rezervacij/)
+    assert.match(section('Zgodovina').textContent, /se ni rezervacij/)
   })
   let failing = true
   await renderPage(async () => failing ? new Response('{}', { status: 500 }) : Response.json({ reservations: initial }), async ({ act }) => {
-    assert.match(document.querySelector('[role="alert"]').textContent, /ni mogoče naložiti/)
+    assert.match(document.querySelector('[role="alert"]').textContent, /ni mogoce naloziti/)
     failing = false
     await act(async () => button('Poskusi znova').click())
     assert.match(section('Aktivne rezervacije').textContent, /Miza B12/)

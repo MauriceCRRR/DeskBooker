@@ -10,7 +10,7 @@ export async function loadMyReservations(options = {}) {
   const body = await response.json()
   const list = body?.reservations
   if (!Array.isArray(list) || !list.every(item => validReservation(item) && typeof item.resource?.name === 'string')) {
-    throw new Error('Strežnik ni vrnil veljavnega seznama rezervacij.')
+    throw new Error('Streznik ni vrnil veljavnega seznama rezervacij.')
   }
   return list
 }
@@ -20,13 +20,13 @@ export async function cancelReservation(id, options = {}) {
   try {
     response = await authorizedFetch('/reservations/' + encodeURIComponent(id) + '/cancel', { ...options, method: 'POST' })
   } catch (error) {
-    if (error.status === 409) throw new Error('Te rezervacije ni več mogoče preklicati.', { cause: error })
+    if (error.status === 409) throw new Error('Te rezervacije ni vec mogoce preklicati.', { cause: error })
     if (error.status === 404) throw new Error('Rezervacija ni na voljo.', { cause: error })
     throw error
   }
   const body = await response.json()
   if (!validReservation(body?.reservation) || body.reservation.id !== id || body.reservation.status !== 'CANCELLED') {
-    throw new Error('Strežnik ni potrdil preklica. Osveži seznam rezervacij.')
+    throw new Error('Streznik ni potrdil preklica. Osvezi seznam rezervacij.')
   }
   return body.reservation
 }

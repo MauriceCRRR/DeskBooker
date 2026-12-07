@@ -1,6 +1,6 @@
 # Pregled konfiguracije AI agentov (naloga 8). Teče samo, ko PR spremeni
-# datoteke agentov ali sam pregledovalnik. Datoteke samo beremo; MCP strežnikov
-# iz PR-ja ne zaženemo.
+# datoteke agentov ali sam pregledovalnik. Datoteke samo beremo; MCP streznikov
+# iz PR-ja ne zazenemo.
 name: Pregled agent konfiguracije
 
 on:

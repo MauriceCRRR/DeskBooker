@@ -6,8 +6,8 @@ Datoteke samo preberemo kot besedilo. Ukazov iz MCP konfiguracije nikoli
 ne zaženemo in se ne povežemo na noben MCP strežnik. Izhodna koda je 1,
 če je najdena vsaj ena težava.
 
-JSON datoteke razčlenimo in preverimo vsak ukaz, ki ga zažene npx ali uvx:
-paket v argumentih mora biti pripet na točno verzijo. Ostale datoteke
+JSON datoteke razclenimo in preverimo vsak ukaz, ki ga zazene npx ali uvx:
+paket v argumentih mora biti pripet na tocno verzijo. Ostale datoteke
 preverimo po vrsticah.
 """
 import json
@@ -43,9 +43,9 @@ PRAVILA = [
 ]
 
 
-NASVET_PIN = "MCP paket pripni na točno verzijo, npr. paket@1.2.3 (npx) ali paket==1.2.3 (uvx)."
+NASVET_PIN = "MCP paket pripni na tocno verzijo, npr. paket@1.2.3 (npx) ali paket==1.2.3 (uvx)."
 
-# Točna verzija: npm zahteva celo semver, uvx sprejme paket==X ali paket@X.
+# Tocna verzija: npm zahteva celo semver, uvx sprejme paket==X ali paket@X.
 NPM_PRIPET = re.compile(
     r"^(@[a-z0-9][\w.-]*/)?[a-z0-9][\w.-]*@\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$")
 UVX_PRIPET = re.compile(r"^[A-Za-z0-9][\w.-]*(\[[\w,.-]+\])?(==|@)\d+(\.\d+)*[0-9A-Za-z.+!-]*$")
@@ -55,7 +55,7 @@ STIKALA_PAKETA = {"npx": {"-p", "--package"}, "uvx": {"--from"}}
 
 
 def paketi_zagona(ukaz):
-    """Vrne (zaganjalnik, [paketi]) za seznam besed ukaza ali None, če to ni npx/uvx."""
+    """Vrne (zaganjalnik, [paketi]) za seznam besed ukaza ali None, ce to ni npx/uvx."""
     if not ukaz:
         return None
     zaganjalnik = ukaz[0].replace("\\", "/").rsplit("/", 1)[-1].removesuffix(".cmd")
@@ -72,7 +72,6 @@ def paketi_zagona(ukaz):
                 paketi.append(ukaz[i + 1])
                 i += 1
         elif not beseda.startswith("-"):
-            # Prvi navaden argument je paket, razen če ga je že določilo stikalo.
             if not paketi:
                 paketi.append(beseda)
             break
@@ -86,7 +85,7 @@ def je_pripet(zaganjalnik, paket):
 
 
 def ukazi_v_json(vrednost, pot=""):
-    """Poišče vse objekte s poljem "command" in vrne (json_pot, besede ukaza)."""
+    """Poisce vse objekte s poljem "command" in vrne (json_pot, besede ukaza)."""
     if isinstance(vrednost, dict):
         ukaz = vrednost.get("command")
         if isinstance(ukaz, str):
@@ -105,7 +104,7 @@ def ukazi_v_json(vrednost, pot=""):
 
 
 def vrstica_z(vrstice, beseda):
-    """Številka prve vrstice z JSON nizom besede (ali besedo samo, če je v nizu ukaza)."""
+    """Stevilka prve vrstice z JSON nizom besede (ali besedo samo, ce je v nizu ukaza)."""
     for iskano in (json.dumps(beseda), beseda):
         for stevilka, vrstica in enumerate(vrstice, start=1):
             if iskano in vrstica:
@@ -119,7 +118,7 @@ def preglej_json(pot, besedilo):
         podatki = json.loads(besedilo)
     except json.JSONDecodeError as napaka:
         return [f"| `{pot}:{napaka.lineno}` | neveljaven-json | JSON ni veljaven ({napaka.msg}), "
-                "zato zagnanih paketov ni mogoče preveriti. Popravi sintakso (brez komentarjev). |"]
+                "zato zagnanih paketov ni mogoce preveriti. Popravi sintakso (brez komentarjev). |"]
     vrstice = besedilo.splitlines()
     najdbe = []
     for json_pot, besede in ukazi_v_json(podatki):
@@ -135,7 +134,7 @@ def preglej_json(pot, besedilo):
             if not je_pripet(zaganjalnik, paket):
                 vrstica = vrstica_z(vrstice, paket)
                 najdbe.append(f"| `{pot}:{vrstica}` | nepripet-mcp-paket | `{json_pot}`: paket "
-                              f"`{paket}` nima točne verzije. {NASVET_PIN} |")
+                              f"`{paket}` nima tocne verzije. {NASVET_PIN} |")
     return najdbe
 
 

@@ -11,7 +11,7 @@ from agent_config_pregled import preglej
 
 
 def preglej_json(podatki, ime=".mcp.json"):
-    """Zapiše konfiguracijo v začasno datoteko in vrne najdbe pregleda."""
+    """Zapise konfiguracijo v zacasno datoteko in vrne najdbe pregleda."""
     with tempfile.TemporaryDirectory() as mapa:
         pot = os.path.join(mapa, ime)
         with open(pot, "w", encoding="utf-8") as f:
@@ -46,7 +46,6 @@ class PripetostMcpPaketov(unittest.TestCase):
                 najdbe = preglej_json(mcp("npx", args))
                 self.assertEqual(len(najdbe), 1)
                 self.assertIn("nepripet-mcp-paket", najdbe[0])
-                # Diagnostika kaže na vrstico paketa (7. vrstica) in na pot v JSON.
                 self.assertIn(":7`", najdbe[0])
                 self.assertIn("mcpServers.baza", najdbe[0])
         self.assertEqual(len(preglej_json(mcp("uvx", ["mcp-server-git"]))), 1)
@@ -69,7 +68,7 @@ class PripetostMcpPaketov(unittest.TestCase):
         with tempfile.TemporaryDirectory() as mapa:
             pot = os.path.join(mapa, "AGENTS.md")
             with open(pot, "w", encoding="utf-8") as f:
-                f.write("Zaženi `npx strezniki`.\nZaženi `npx strezniki@1.0.0`.\n")
+                f.write("Zazeni `npx strezniki`.\nZazeni `npx strezniki@1.0.0`.\n")
             najdbe = preglej(pot)
         self.assertEqual(len(najdbe), 1)
         self.assertIn("AGENTS.md:1`", najdbe[0])

@@ -1,5 +1,4 @@
-// Pravila za kavelj varuj.mjs: katere datoteke in ukazi so prepovedani.
-// Ločena datoteka, da jih test lahko uvozi brez zagona kavlja.
+// Prepovedane datoteke in ukazi za kavelj varuj.mjs (locena datoteka zaradi testov).
 import { basename } from 'node:path'
 
 // .env, .env.local, .env.production ... so skrivnosti; .env.example ni.
@@ -20,21 +19,21 @@ function jeRmRf(ukaz) {
 }
 
 const nevarniVzorci = [
-  [/\bgit\b.*\bpush\b.*(--force|\s-f\b|\s\+\S)/, 'prisilni git push prepiše zgodovino na strežniku'],
-  [/\bgit\b.*\breset\b.*--hard\b/, 'git reset --hard zavrže lokalne spremembe'],
-  [/\bgit\b.*\bclean\b.*\s-[a-z]*f/, 'git clean -f briše nesledene datoteke'],
-  [/\bdocker[ -]compose\b.*\bdown\b.*(\s-v\b|--volumes)/, 'docker compose down -v izbriše podatke baze'],
-  [/cmd\/migrate\s+down\b/, 'migrate down lahko izbriše podatke'],
-  [/\b(drop\s+(table|database|schema)|truncate)\b/i, 'DROP/TRUNCATE uniči podatke'],
+  [/\bgit\b.*\bpush\b.*(--force|\s-f\b|\s\+\S)/, 'prisilni git push prepise zgodovino na strezniku'],
+  [/\bgit\b.*\breset\b.*--hard\b/, 'git reset --hard zavrze lokalne spremembe'],
+  [/\bgit\b.*\bclean\b.*\s-[a-z]*f/, 'git clean -f brise nesledene datoteke'],
+  [/\bdocker[ -]compose\b.*\bdown\b.*(\s-v\b|--volumes)/, 'docker compose down -v izbrise podatke baze'],
+  [/cmd\/migrate\s+down\b/, 'migrate down lahko izbrise podatke'],
+  [/\b(drop\s+(table|database|schema)|truncate)\b/i, 'DROP/TRUNCATE unici podatke'],
   [/(^|[\s/"'=<])\.env(\*|\.(?!example\b)[\w.*]+)?(?=$|[\s"';|&>)])/, 'ukaz dostopa do datoteke .env s skrivnostmi'],
 ]
 
-// Vrne razlog za blokado klica orodja ali null, če je klic dovoljen.
+// Vrne razlog za blokado ali null.
 export function razlogZaBlokado(klic) {
   const vhod = klic.tool_input || {}
   if (klic.tool_name === 'Bash') {
     const ukaz = vhod.command || ''
-    if (jeRmRf(ukaz)) return 'rm -rf briše nepovratno'
+    if (jeRmRf(ukaz)) return 'rm -rf brise nepovratno'
     const najden = nevarniVzorci.find(([vzorec]) => vzorec.test(ukaz))
     return najden ? najden[1] : null
   }
