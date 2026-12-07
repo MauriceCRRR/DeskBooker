@@ -286,7 +286,8 @@ Repozitorij je pripravljen za delo z AI agentom (Claude Code):
 - MCP strežnik `deskbooker-db` v `.mcp.json` za branje sheme razvojne baze;
   geslo je samo v spremenljivki okolja `DESKBOOKER_DEV_DATABASE_URL`.
 - Lasten MCP strežnik [`mcp-server/`](mcp-server/README.md): agent prek REST
-  API-ja išče vire in sodelavce, rezervira in prekliče z namenskim računom.
+  API-ja išče proste vire, rezervira (tudi mizo s parkiriščem) ter pregleda
+  in prekliče lastne rezervacije z namenskim računom.
 - Specifikacije zgodb, ki jih je delal agent, so v [`docs/specs/`](docs/specs/).
 
 Nastavitev MCP, dejanska uporaba veščin in orodij, opravljeni testi ter

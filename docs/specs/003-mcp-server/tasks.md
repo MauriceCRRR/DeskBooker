@@ -12,14 +12,14 @@
 
 Popravek za US-13 (zapisan pred spremembo kode):
 
-- [ ] T9 Odstrani orodje `najdi_sodelavca` in klic `GET /colleagues`
+- [x] T9 Odstrani orodje `najdi_sodelavca` in klic `GET /colleagues`
       (`src/server.js`, `src/api.js`, testi)
-- [ ] T10 Orodje `rezerviraj_mizo_s_parkiriscem` nad
+- [x] T10 Orodje `rezerviraj_mizo_s_parkiriscem` nad
       `POST /reservations/with-parking` s testi – AC-1, AC-3
-- [ ] T11 Job `mcp-server` v CI – AC-7
-- [ ] T12 Nov demo brez drugih oseb: prost vir -> lastna rezervacija ->
+- [x] T11 Job `mcp-server` v CI – AC-7
+- [x] T12 Nov demo brez drugih oseb: prost vir -> lastna rezervacija ->
       lastni seznam -> preklic – AC-6
-- [ ] T13 README strežnika, korenski README, `AGENTS.md`, dnevnik; zagon
+- [x] T13 README strežnika, korenski README, `AGENTS.md`, dnevnik; zagon
       `preveri-pred-oddajo`
 
 Opomba: pri tem delu so bile `spec.md`, `plan.md` in `tasks.md` zapisane po

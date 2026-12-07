@@ -45,7 +45,7 @@ npm run build
 npm run dev           # http://localhost:5173
 ```
 
-MCP strežnik (iz mape `mcp-server`): `npm ci && npm test`. CI ga še ne preverja.
+MCP strežnik (iz mape `mcp-server`): `npm ci && npm test`. CI ga preverja v jobu `mcp-server`.
 
 Iste preverbe izvaja CI ob vsakem PR-ju (`.github/workflows/ci-cd.yml`, opis v `docs/ci.md`).
 Baza za lokalni razvoj: `docker compose up -d postgres` iz korena. Zagon celote

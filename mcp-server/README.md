@@ -1,7 +1,9 @@
 # DeskBooker MCP strežnik
 
 MCP strežnik, prek katerega AI agent uporablja DeskBooker kot zaposleni:
-poišče prost vir, ugotovi, kje sedi sodelavec, rezervira in prekliče.
+poišče prost vir, ga rezervira zase (mizo tudi skupaj s prostim parkirnim
+mestom, US-13), pregleda svoje rezervacije in jih prekliče. Do podatkov drugih
+oseb nima orodja.
 Zgrajen je na uradnem SDK-ju [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk)
 in kliče samo DeskBooker REST API; do baze nima dostopa.
 
@@ -14,7 +16,7 @@ Potrebuješ Node.js 22.12+ in delujoč DeskBooker API (glej [glavni README](../R
 ```bash
 cd mcp-server
 npm ci
-npm test          # 12 testov, API je v testih lažen
+npm test          # 13 testov, API je v testih lažen
 ```
 
 Strežnik teče prek stdio, zato ga običajno zažene MCP odjemalec. Ročni zagon:
@@ -81,14 +83,16 @@ vhod se zavrne, preden se pokliče API.
 | --- | --- | --- | --- |
 | `isci_proste_vire` | bralno | `date` (YYYY-MM-DD), `start`, `end` (HH:MM), neobvezno `type` (`DESK`, `MEETING_ROOM`, `PARKING_SPOT`) | `GET /resources` |
 | `moje_rezervacije` | bralno | brez | `GET /reservations` |
-| `najdi_sodelavca` | bralno | `name` (2–50 znakov), `date` | `GET /colleagues` |
 | `rezerviraj_vir` | pisalno | `resource_id` (UUID), `date`, `start`, `end` | `POST /reservations` |
+| `rezerviraj_mizo_s_parkiriscem` | pisalno | `desk_id` (UUID mize), `date`, `start`, `end` | `POST /reservations/with-parking` |
 | `preklici_rezervacijo` | pisalno | `reservation_id` (UUID) | `POST /reservations/:id/cancel` |
 
 Rezultat je JSON odgovor API-ja kot besedilo. Napaka API-ja se vrne kot
 napaka orodja, npr. `Napaka API (409 reservation_conflict): ...`.
-`rezerviraj_vir` vrne tudi PIN za check-in, ker ga API pokaže samo ob
-ustvarjanju rezervacije.
+Pisalni orodji vrneta tudi PIN za check-in, ker ga API pokaže samo ob
+ustvarjanju rezervacije. `rezerviraj_mizo_s_parkiriscem` vrne v
+`parking.status` izid parkirišča (`BOOKED`, `FULL` ali `FAILED`); miza je
+rezervirana v vseh treh primerih ([opis US-13](../docs/desk-parking.md)).
 
 ## Vira
 
@@ -99,51 +103,41 @@ ustvarjanju rezervacije.
 
 ## Demo: dejanska naloga agenta
 
-Izvedeno 7. 12. 2026 na lokalnem API-ju in PostgreSQL 17 s Claude Code CLI
-2.1.337 (`claude -p`, model `claude-fable-5-2`), prijavljen namenski račun
-`mcp-agent@example.com`. Pred tem je uporabnica Ana Novak prek API-ja
-rezervirala Mizo A1 za 10. 12. 2026.
+Izvedeno 7. 12. 2026 na lokalnem API-ju (`localhost:8091`) in PostgreSQL 17,
+prijavljen namenski račun `mcp-agent@example.com`. Klice je vodil agent te
+seje (Claude Code, `claude-opus-5-5`) prek uradnega SDK odjemalca
+(`Client` + `StdioClientTransport`), ki je za vsak klic zagnal
+`node src/index.js`. Vsak naslednji klic je izbran na podlagi prejšnjega
+odgovora. Ločen zagon `claude -p` tokrat ni bil uporabljen. Podatkov o drugih
+osebah demo ne uporablja.
 
-Naloga agentu:
+Naloga: »Za 17. 12. 2026 od 08:00 do 16:00 rezerviraj zame prosto mizo s
+parkiriščem, preveri moj seznam, nato prekliči parkirišče in preveri znova.«
 
-> Sodelavka Ana Novak bo 2026-12-10 v pisarni. 1) Ugotovi, kje in kdaj sedi.
-> 2) Poišči prosto mizo v istem nadstropju za isti termin. 3) Rezerviraj jo
-> zame. 4) Preberi MCP vir deskbooker://rezervacije/moje in potrdi, da je
-> rezervacija na seznamu.
+| # | Vrsta | Ime | Argumenti | Rezultat |
+| --- | --- | --- | --- | --- |
+| 1 | orodje | `isci_proste_vire` | `date: "2026-12-17"`, `start: "08:00"`, `end: "16:00"`, `type: "DESK"` | Miza A1, Miza A2, Miza B12 |
+| 2 | orodje | `isci_proste_vire` | isti termin, `type: "PARKING_SPOT"` | Parkirno mesto P1 |
+| 3 | orodje | `rezerviraj_mizo_s_parkiriscem` | `desk_id` Mize B12, isti termin | miza `CONFIRMED`, `parking.status: "BOOKED"` (P1, `CONFIRMED`), dva PIN-a |
+| 4 | vir | `deskbooker://rezervacije/moje` | – | obe novi rezervaciji, isti termin, brez PIN-a |
+| 5 | orodje | `preklici_rezervacijo` | `reservation_id` parkirišča | `CANCELLED` |
+| 6 | orodje | `preklici_rezervacijo` | isti ID še enkrat | napaka orodja `409 cancel_not_allowed` |
+| 7 | orodje | `moje_rezervacije` | – | Miza B12 `CONFIRMED`, P1 `CANCELLED` |
+| 8 | orodje | `rezerviraj_mizo_s_parkiriscem` | `desk_id: "ni-uuid"`, `date: "17.12."` | zavrnjeno s shemo zod, API ni bil klican |
 
-Ukaz (dovoljena so bila samo orodja tega strežnika in branje virov MCP):
+Klici 1–5 in 7 so uspeli v prvem poskusu; 6 in 8 sta namerni napaki. Stanje
+je bilo nato preverjeno neodvisno od strežnika z neposredno poizvedbo v bazi:
+račun ima Mizo B12 `CONFIRMED` in Parkirno mesto P1 `CANCELLED` za
+17. 12. 2026 08:00–16:00 (ter starejšo lastno testno rezervacijo Mize A2 za
+10. 12.).
 
-```bash
-claude -p "<naloga>" --mcp-config .mcp.json --strict-mcp-config \
-  --allowedTools "mcp__deskbooker__isci_proste_vire,mcp__deskbooker__moje_rezervacije,mcp__deskbooker__najdi_sodelavca,mcp__deskbooker__rezerviraj_vir,mcp__deskbooker__preklici_rezervacijo,ReadMcpResourceTool,ListMcpResourcesTool"
-```
-
-Klici MCP, kot jih je poročal agent:
-
-| # | Vrsta | Ime | Argumenti |
-| --- | --- | --- | --- |
-| 1 | orodje | `najdi_sodelavca` | `name: "Novak"`, `date: "2026-12-10"` |
-| 2 | orodje | `isci_proste_vire` | `date: "2026-12-10"`, `start: "08:00"`, `end: "16:00"`, `type: "DESK"` |
-| 3 | orodje | `rezerviraj_vir` | `resource_id` Mize A2, `date: "2026-12-10"`, `start: "08:00"`, `end: "16:00"` |
-| 4 | vir | `deskbooker://rezervacije/moje` | brez |
-
-Ugotovitve agenta:
-
-1. Ana Novak sedi pri Mizi A1 v 1. nadstropju, 08:00–16:00.
-2. V tem terminu sta bili prosti Miza A2 (1. nadstropje) in Miza B12
-   (2. nadstropje); izbral je Mizo A2, ker je edina v Aninem nadstropju.
-3. Rezervacija je bila ustvarjena s statusom `CONFIRMED`.
-4. Vir je vseboval natanko to rezervacijo in ni vseboval PIN kode.
-
-Vsi štirje klici so uspeli v prvem poskusu. Rezultat je bil nato preverjen
-neodvisno od agenta z neposredno poizvedbo v bazi: račun
-`mcp-agent@example.com` ima eno rezervacijo, Miza A2, `CONFIRMED`,
-10. 12. 2026 08:00–16:00.
+Isti tok lahko ponoviš v Claude Code: nastavi spremenljivke, zaženi `claude`
+v korenu repozitorija in agentu daj zgornjo nalogo.
 
 ## Omejitve
 
 - Samo prenos stdio in samo pravice zaposlenega.
-- CI teh testov še ne izvaja (workflow pozna `backend` in `frontend`);
-  požene jih `bash .claude/skills/preveri-pred-oddajo/preveri.sh`.
+- Testi tečejo v CI v jobu `mcp-server` in lokalno s
+  `bash .claude/skills/preveri-pred-oddajo/preveri.sh`.
 - Strežnik zaupa odjemalcu: kdor ga zažene z gesli računa, lahko v njegovem
   imenu rezervira in preklicuje.

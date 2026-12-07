@@ -208,10 +208,17 @@ navodila in demo: [mcp-server/README.md](../mcp-server/README.md).
   ne pred njo. To je odstopanje od poteka pri 001 in 002.
 - Testi: 12 testov (`npm test` v `mcp-server`), od tega 6 prek pravega MCP
   odjemalca in strežnika, povezanih v pomnilniku. Vsi so uspeli v prvem zagonu.
-- Demo z agentom na živem API-ju: 3 klici orodij (dva bralna, en pisalni) in
-  branje enega vira; brez napak. Rezervacija je bila nato potrjena z
-  neposredno poizvedbo v bazi. Podrobnosti so v `mcp-server/README.md`.
+- Testi: po spremembi za US-13 13 testov, vsi uspešni.
+- **Sprememba za US-13** (model `claude-opus-5-5`): orodje `najdi_sodelavca`
+  in klic `GET /colleagues` sta odstranjena; dodano je
+  `rezerviraj_mizo_s_parkiriscem` nad `POST /reservations/with-parking`.
+  Naloge T9–T13 so bile v `tasks.md` zapisane pred spremembo kode.
+- Prvotni demo je uporabljal iskanje imenovane osebe in je zamenjan. Nov demo
+  (8 klicev MCP: prost vir -> lastna rezervacija mize s parkiriščem -> lastni
+  seznam -> preklic) je vodil agent te seje prek uradnega SDK odjemalca na
+  stdio, ne ločen zagon `claude -p`. Rezultat je preverjen z neposredno
+  poizvedbo v bazi. Podrobnosti so v `mcp-server/README.md`.
 - Namenski račun `mcp-agent@example.com` z vlogo `employee` je bil ustvarjen z
   običajno registracijo; geslo je samo v okolju.
-- CI testov `mcp-server` ne izvaja, ker workflowa agent brez potrditve ne
-  spreminja. To ostaja ročni korak za človeka.
+- CI: job `mcp-server` v `.github/workflows/ci-cd.yml` požene `npm ci` in
+  `npm test`. Sprememba workflowa je bila izrecno naročena za to nalogo.
