@@ -24,7 +24,8 @@ to, kar je bilo opaženo med delom.
 | `.claude/hooks/oblikuj.mjs` | Kavelj `PostToolUse`: `gofmt -w` po urejanju Go datoteke |
 | `.claude/hooks/varuj.mjs`, `pravila.mjs` | Kavelj `PreToolUse`: blokira `.env*` in nevarne ukaze; pravila so v ločeni datoteki s testi |
 | `.claude/settings.json` | Vezava kavljev, `deny` za `.env`, `ask` za migracije, workflowe in `git push` |
-| `.mcp.json` | MCP strežnik `deskbooker-db` (branje razvojne baze) |
+| `.mcp.json` | MCP strežnika `deskbooker-db` (branje razvojne baze) in `deskbooker` (lasten strežnik nad API-jem) |
+| [`mcp-server/`](../mcp-server/README.md) | Lasten MCP strežnik: orodja, vira, demo |
 | `docs/specs/NNN-ime/` | Specifikacije zgodb, ki jih je delal agent |
 
 ## MCP strežnik `deskbooker-db`
@@ -193,3 +194,31 @@ niso bile prikazane ali uporabljene v repozitoriju.
 
 Pregled kode: človeški pregled še ni bil opravljen in je potreben pred
 združitvijo.
+
+## Dnevnik: naloga 7, MCP strežnik `mcp-server/`
+
+Specifikacija: [docs/specs/003-mcp-server](specs/003-mcp-server/spec.md);
+navodila in demo: [mcp-server/README.md](../mcp-server/README.md).
+
+- Pred pisanjem kode je bil API SDK-ja prebran iz nameščenega paketa
+  (`dist/esm/server/mcp.d.ts` in primer v `dist/esm/examples`), ne iz spomina:
+  uporabljena sta `registerTool` in `registerResource`, starejši `tool` in
+  `resource` sta v različici 1.32.2 označena kot zastarela.
+- `spec.md`, `plan.md` in `tasks.md` za 003 so bili zapisani po kodi strežnika,
+  ne pred njo. To je odstopanje od poteka pri 001 in 002.
+- Testi: 12 testov (`npm test` v `mcp-server`), od tega 6 prek pravega MCP
+  odjemalca in strežnika, povezanih v pomnilniku. Vsi so uspeli v prvem zagonu.
+- Testi: po spremembi za US-13 13 testov, vsi uspešni.
+- **Sprememba za US-13** (model `claude-opus-5-5`): orodje `najdi_sodelavca`
+  in klic `GET /colleagues` sta odstranjena; dodano je
+  `rezerviraj_mizo_s_parkiriscem` nad `POST /reservations/with-parking`.
+  Naloge T9–T13 so bile v `tasks.md` zapisane pred spremembo kode.
+- Prvotni demo je uporabljal iskanje imenovane osebe in je zamenjan. Nov demo
+  (8 klicev MCP: prost vir -> lastna rezervacija mize s parkiriščem -> lastni
+  seznam -> preklic) je vodil agent te seje prek uradnega SDK odjemalca na
+  stdio, ne ločen zagon `claude -p`. Rezultat je preverjen z neposredno
+  poizvedbo v bazi. Podrobnosti so v `mcp-server/README.md`.
+- Namenski račun `mcp-agent@example.com` z vlogo `employee` je bil ustvarjen z
+  običajno registracijo; geslo je samo v okolju.
+- CI: job `mcp-server` v `.github/workflows/ci-cd.yml` požene `npm ci` in
+  `npm test`. Sprememba workflowa je bila izrecno naročena za to nalogo.

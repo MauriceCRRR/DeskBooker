@@ -10,6 +10,7 @@ opisanih v [kakovost.md](kakovost.md).
 | `lint` | statična analiza | ESLint (`npm run lint`) | `gofmt -l` + `go vet` |
 | `build` | gradnja in pakiranje | `vite build` → artefakt `frontend-dist` | Linux binarki `server`, `migrate` + `migrations/` → artefakt `backend-release` |
 | `test` | testi in pokritost | `node --test` s pokritostjo (lcov) | `go test -race` s pokritostjo; integracijski test na PostgreSQL 17 (service container) |
+| `mcp-server` | testi MCP strežnika | – | – (Node: `npm test` v `mcp-server/`, lažen API, pravi MCP odjemalec) |
 | `deploy` | namestitev | GitHub Pages | slika `ghcr.io/mauricecrrr/deskbooker-backend` |
 
 - `lint`, `build` in `test` so ločeni in obvezni (branch protection na `main`).
@@ -25,6 +26,7 @@ opisanih v [kakovost.md](kakovost.md).
 ```bash
 cd frontend && npm ci && npm run lint && npm run test:coverage && npm run build
 cd ../backend && gofmt -l . && go vet ./... && go test ./... && go build ./...
+cd ../mcp-server && npm ci && npm test
 ```
 
 Integracijski test s pravo bazo se brez `CHECK_IN_TEST_DATABASE_URL` preskoči. Uporabi samo

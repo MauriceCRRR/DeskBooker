@@ -21,7 +21,7 @@ kar agent potrebuje pri vsaki nalogi.
 | `docs/05-uporabniske-zgodbe.md` | Uporabniške zgodbe US-01 do US-15 z merili sprejemljivosti |
 | `docs/adr/` | Arhitekturne odločitve; nova odločitev = nov ADR po `adr-template.md` |
 | `docs/specs/NNN-ime/` | `spec.md`, `plan.md`, `tasks.md` za vsako zgodbo, ki jo dela agent |
-| `mcp-server/` | MCP strežnik nad API-jem (ko obstaja) |
+| `mcp-server/` | MCP strežnik nad REST API-jem (`@modelcontextprotocol/sdk`) |
 
 ## Ukazi
 
@@ -44,6 +44,8 @@ npm test              # node --test, seznam datotek je v package.json
 npm run build
 npm run dev           # http://localhost:5173
 ```
+
+MCP strežnik (iz mape `mcp-server`): `npm ci && npm test`. CI ga preverja v jobu `mcp-server`.
 
 Iste preverbe izvaja CI ob vsakem PR-ju (`.github/workflows/ci-cd.yml`, opis v `docs/ci.md`).
 Baza za lokalni razvoj: `docker compose up -d postgres` iz korena. Zagon celote
@@ -108,3 +110,5 @@ Skrivnosti (gesla, JWT ključ, žetoni) ne sodijo v kodo, teste, dokumentacijo,
 - **MCP:** `.mcp.json` nastavi strežnik `deskbooker-db` (samo branje razvojne
   baze). Povezovalni niz bere iz `DESKBOOKER_DEV_DATABASE_URL`. Uporabi ga, da
   preveriš dejansko shemo in omejitve, preden pišeš SQL v `repository`.
+  Strežnik `deskbooker` (`mcp-server/`) dela prek API-ja kot namenski
+  zaposleni; z njim preizkusi tok rezervacije, ne uporabljaj ga na produkciji.

@@ -1,5 +1,6 @@
 # DeskBooker CI/CD
 #   lint, build, test  -> run on every pull request and every push to main
+#   mcp-server         -> tests of the MCP server in mcp-server/ (not deployed)
 #   deploy             -> only after a push (merge) to main, and only when all three are green
 name: CI/CD
 
@@ -145,6 +146,22 @@ jobs:
             frontend/coverage/lcov.info
             backend/coverage.out
             backend/coverage.html
+
+  mcp-server:
+    name: mcp-server
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: mcp-server/package-lock.json
+      - name: MCP server tests (fake API, real MCP client)
+        working-directory: mcp-server
+        run: |
+          npm ci
+          npm test
 
   deploy:
     name: deploy
