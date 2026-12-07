@@ -24,7 +24,8 @@ to, kar je bilo opaženo med delom.
 | `.claude/hooks/oblikuj.mjs` | Kavelj `PostToolUse`: `gofmt -w` po urejanju Go datoteke |
 | `.claude/hooks/varuj.mjs`, `pravila.mjs` | Kavelj `PreToolUse`: blokira `.env*` in nevarne ukaze; pravila so v ločeni datoteki s testi |
 | `.claude/settings.json` | Vezava kavljev, `deny` za `.env`, `ask` za migracije, workflowe in `git push` |
-| `.mcp.json` | MCP strežnik `deskbooker-db` (branje razvojne baze) |
+| `.mcp.json` | MCP strežnika `deskbooker-db` (branje razvojne baze) in `deskbooker` (lasten strežnik nad API-jem) |
+| [`mcp-server/`](../mcp-server/README.md) | Lasten MCP strežnik: orodja, vira, demo |
 | `docs/specs/NNN-ime/` | Specifikacije zgodb, ki jih je delal agent |
 
 ## MCP strežnik `deskbooker-db`
@@ -179,3 +180,24 @@ ne koda.
 
 Pregled kode je naredil isti agent ob ponovnem branju diffa (ne ločen zagon in
 ne človek); ugotovitve so v opisu PR-ja.
+
+## Dnevnik: naloga 7, MCP strežnik `mcp-server/`
+
+Specifikacija: [docs/specs/003-mcp-server](specs/003-mcp-server/spec.md);
+navodila in demo: [mcp-server/README.md](../mcp-server/README.md).
+
+- Pred pisanjem kode je bil API SDK-ja prebran iz nameščenega paketa
+  (`dist/esm/server/mcp.d.ts` in primer v `dist/esm/examples`), ne iz spomina:
+  uporabljena sta `registerTool` in `registerResource`, starejši `tool` in
+  `resource` sta v različici 1.32.2 označena kot zastarela.
+- `spec.md`, `plan.md` in `tasks.md` za 003 so bili zapisani po kodi strežnika,
+  ne pred njo. To je odstopanje od poteka pri 001 in 002.
+- Testi: 12 testov (`npm test` v `mcp-server`), od tega 6 prek pravega MCP
+  odjemalca in strežnika, povezanih v pomnilniku. Vsi so uspeli v prvem zagonu.
+- Demo z agentom na živem API-ju: 3 klici orodij (dva bralna, en pisalni) in
+  branje enega vira; brez napak. Rezervacija je bila nato potrjena z
+  neposredno poizvedbo v bazi. Podrobnosti so v `mcp-server/README.md`.
+- Namenski račun `mcp-agent@example.com` z vlogo `employee` je bil ustvarjen z
+  običajno registracijo; geslo je samo v okolju.
+- CI testov `mcp-server` ne izvaja, ker workflowa agent brez potrditve ne
+  spreminja. To ostaja ročni korak za človeka.

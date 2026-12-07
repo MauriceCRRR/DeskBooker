@@ -285,6 +285,8 @@ Repozitorij je pripravljen za delo z AI agentom (Claude Code):
   `.env*` in nevarnih ukazov.
 - MCP strežnik `deskbooker-db` v `.mcp.json` za branje sheme razvojne baze;
   geslo je samo v spremenljivki okolja `DESKBOOKER_DEV_DATABASE_URL`.
+- Lasten MCP strežnik [`mcp-server/`](mcp-server/README.md): agent prek REST
+  API-ja išče vire in sodelavce, rezervira in prekliče z namenskim računom.
 - Specifikacije zgodb, ki jih je delal agent, so v [`docs/specs/`](docs/specs/).
 
 Nastavitev MCP, dejanska uporaba veščin in orodij, opravljeni testi ter
@@ -297,6 +299,7 @@ popravki med delom so opisani v
 | --- | --- |
 | [`backend/`](backend/README.md) | Go API, migracije, modeli in repository |
 | [`frontend/`](frontend/README.md) | React aplikacija, filtri, administracija in UI testi |
+| [`mcp-server/`](mcp-server/README.md) | MCP strežnik nad REST API-jem za AI agente |
 | [`compose.yaml`](compose.yaml) | Skupni zagon PostgreSQL, migracij, API-ja in frontenda |
 | [`docs/docker.md`](docs/docker.md) | Podrobna Docker navodila in ohranitev podatkov |
 | [`docs/04-arhitektura-in-tehnoloski-sklad.md`](docs/04-arhitektura-in-tehnoloski-sklad.md) | Arhitektura in tehnološki sklad |
