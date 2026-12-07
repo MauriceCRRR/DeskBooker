@@ -51,6 +51,7 @@ v glavnem README-ju.
 | `/reservations/confirm`, `/reservations/success` | Potrditev izbora in rezultat rezervacije s PIN-om |
 | `/reservations/:id/check-in` | Check-in lastne rezervacije |
 | `/my-reservations` | Aktivne rezervacije, zgodovina in preklic lastne rezervacije |
+| `/colleagues` | Iskanje, kje ima sodelavec rezervirano mesto na izbrani dan |
 | `/admin/resources`, `/admin/resources/new`, `/admin/resources/:id/edit` | Upravljanje virov za vodjo in administratorja |
 | `/analytics` | Analitika in CSV za vodjo in administratorja |
 | `/admin/users` | Administracija uporabnikov samo za administratorja |
@@ -64,5 +65,5 @@ se seja odstrani, HTTP 403 pomeni manjkajoče pravice. Zaščito vedno uveljavlj
 PIN uspešne rezervacije je v začasnem Router state; po osvežitvi zaslona lahko izgine.
 
 Podrobnosti: [kategorije virov](../docs/resource-categories.md),
-[moje rezervacije](../docs/my-reservations.md), [check-in](../docs/check-in.md), [analitika](../docs/analytics.md) in
+[moje rezervacije](../docs/my-reservations.md), [iskanje sodelavca](../docs/colleague-search.md), [check-in](../docs/check-in.md), [analitika](../docs/analytics.md) in
 [administracija uporabnikov](../docs/user-administration.md).

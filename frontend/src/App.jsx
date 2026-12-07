@@ -16,6 +16,7 @@ import BookingConfirmPage from './components/BookingConfirmPage.jsx'
 import BookingSuccessPage from './components/BookingSuccessPage.jsx'
 import CheckInPage from './components/CheckInPage.jsx'
 import MyReservationsPage from './components/MyReservationsPage.jsx'
+import ColleaguesPage from './components/ColleaguesPage.jsx'
 import AnalyticsPage from './components/AnalyticsPage.jsx'
 import AnalyticsRoute from './components/AnalyticsRoute.jsx'
 import AdminUsersPage from './components/AdminUsersPage.jsx'
@@ -189,7 +190,7 @@ function Navigation() {
   const { isAuthenticated, user, logout } = useAuth()
   return (
     <nav className="site-nav" aria-label="Glavna navigacija">
-      {navigation.filter(({path}) => (path !== paths.profile || isAuthenticated) && (path !== paths.adminUsers || canAdministerUsers(user)) && (![paths.createResource,paths.adminResources,paths.analytics].includes(path) || canManageResources(user))).map(({ path, label, end }) => (
+      {navigation.filter(({path}) => (![paths.profile, paths.colleagues].includes(path) || isAuthenticated) && (path !== paths.adminUsers || canAdministerUsers(user)) && (![paths.createResource,paths.adminResources,paths.analytics].includes(path) || canManageResources(user))).map(({ path, label, end }) => (
         <NavLink
           key={path}
           to={path}
@@ -241,6 +242,7 @@ export default function App() {
           <Route path={paths.bookingSuccess} element={<ProtectedRoute><BookingSuccessPage /></ProtectedRoute>} />
           <Route path={paths.bookingConfirm} element={<ProtectedRoute><BookingConfirmPage /></ProtectedRoute>} />
           <Route path={paths.reservations} element={<ProtectedRoute><MyReservationsPage /></ProtectedRoute>} />
+          <Route path={paths.colleagues} element={<ProtectedRoute><ColleaguesPage /></ProtectedRoute>} />
           <Route path={paths.register} element={<RegisterPage />} />
           <Route path={paths.login} element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
