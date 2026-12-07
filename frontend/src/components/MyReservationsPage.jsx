@@ -4,7 +4,7 @@ import { useAuth } from '../AuthContext.jsx'
 import { Button, ButtonLink, Card, StatusBadge } from './ui.jsx'
 import { checkInPath } from '../check-in-api.js'
 import { cancelReservation, loadMyReservations } from '../my-reservations-api.js'
-import { canCancel, splitReservations, statusLabel } from '../my-reservations.js'
+import { canCancel, linkedReservation, splitReservations, statusLabel } from '../my-reservations.js'
 import { resourceTypeNames } from '../resource-card.js'
 import { paths } from '../routes.js'
 
@@ -14,7 +14,7 @@ function officeTime(value) {
   return new Intl.DateTimeFormat('sl-SI', { timeZone: 'Europe/Ljubljana', dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
 }
 
-function ReservationCard({ reservation, children }) {
+function ReservationCard({ reservation, linked, children }) {
   const { resource } = reservation
   return (
     <Card as="article" className="listing-card">
@@ -28,6 +28,7 @@ function ReservationCard({ reservation, children }) {
         <br />
         {officeTime(reservation.starts_at)} – {officeTime(reservation.ends_at)}
       </p>
+      {linked && <p className="field-hint">Povezana rezervacija: {linked.resource.name}</p>}
       {children}
     </Card>
   )
@@ -91,7 +92,7 @@ export default function MyReservationsPage() {
         {active.length === 0 && <p>Nimaš aktivnih rezervacij. <Link to={paths.search}>Poišči prost vir</Link>.</p>}
         <div className="resource-grid">
           {active.map(reservation => (
-            <ReservationCard key={reservation.id} reservation={reservation}>
+            <ReservationCard key={reservation.id} reservation={reservation} linked={linkedReservation(reservation, reservations)}>
               {reservation.status === 'CONFIRMED' && <p><Link to={checkInPath(reservation.id)}>Odpri check-in</Link></p>}
               {canCancel(reservation) && (confirmingId === reservation.id ? (
                 <div role="group" aria-label="Potrditev preklica">
@@ -111,7 +112,7 @@ export default function MyReservationsPage() {
         <div className="section-heading"><h2 id="history-title">Zgodovina</h2></div>
         {history.length === 0 && <p>V zgodovini še ni rezervacij.</p>}
         <div className="resource-grid">
-          {history.map(reservation => <ReservationCard key={reservation.id} reservation={reservation} />)}
+          {history.map(reservation => <ReservationCard key={reservation.id} reservation={reservation} linked={linkedReservation(reservation, reservations)} />)}
         </div>
       </section>
     </div>

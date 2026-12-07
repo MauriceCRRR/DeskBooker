@@ -35,13 +35,17 @@ export function bookingRequest(selection) {
   return { resource_id: resource.id, starts_at, ends_at }
 }
 
+const parkingStatuses = ['BOOKED', 'FULL', 'FAILED']
+
+// withParking (US-13): API rezervira mizo in nato prosto parkirno mesto za
+// isti termin. Miza ostane rezervirana tudi, če parkirišča ni (status FULL).
 export async function createBooking(selection, {
-  token, logout, apiBaseUrl, fetchImpl = fetch,
+  token, logout, apiBaseUrl, fetchImpl = fetch, withParking = false,
 } = {}) {
   const payload = bookingRequest(selection)
   let response
   try {
-    response = await authorizedFetch('/reservations', {
+    response = await authorizedFetch(withParking ? '/reservations/with-parking' : '/reservations', {
       token, logout, apiBaseUrl, fetchImpl, method: 'POST',
       headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
     })
@@ -56,6 +60,11 @@ export async function createBooking(selection, {
       typeof body.reservation.id !== 'string' ||
       !/^\d{4}$/.test(body?.check_in_pin || '')) {
     throw new Error('Strežnik ni vrnil veljavne potrditve rezervacije.')
+  }
+  const parking = body.parking
+  if (withParking && (!parkingStatuses.includes(parking?.status) || (parking.status === 'BOOKED' &&
+      (parking.reservation?.status !== 'CONFIRMED' || !/^\d{4}$/.test(parking.check_in_pin || ''))))) {
+    throw new Error('Strežnik ni vrnil veljavnega odgovora o parkirnem mestu. Preveri Moje rezervacije.')
   }
   return { ...body, resource: selection.resource }
 }
