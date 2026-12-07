@@ -1,0 +1,131 @@
+# Kakovost in varnost kode (naloga 8). Dopolnjuje osnovni ci-cd.yml iz naloge 5:
+# tam so testi in gradnja, tukaj statična analiza, varnost in poročilo v PR-ju.
+name: Kakovost in varnost
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  megalinter:
+    name: MegaLinter (FE + BE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # MegaLinter primerja PR z vejo main
+          persist-credentials: false
+
+      # Brez GITHUB_TOKEN: MegaLinter samo bere kodo in piše poročila v datoteke.
+      - name: MegaLinter
+        uses: oxsecurity/megalinter@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10.2.0
+
+      - name: Shrani poročilo MegaLinter
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: megalinter
+          path: megalinter-reports/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  varnost:
+    name: Semgrep + Trivy (FE + BE)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Javni nabori pravil, brez prijave in brez pošiljanja metrik.
+      - name: Semgrep (koda)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            semgrep/semgrep:1.188.0@sha256:6b9720fe4840fd9469f9189ce61a8cfa5ff6200c786e7ef5a822c3ec58f880c8 \
+            semgrep scan --metrics=off --quiet \
+              --config p/golang --config p/javascript --config p/react --config p/secrets \
+              --json -o semgrep.json frontend backend e2e
+
+      # Ranljive odvisnosti v frontend/package-lock.json, e2e/package-lock.json in backend/go.mod.
+      - name: Trivy (odvisnosti)
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+            fs --scanners vuln --severity HIGH,CRITICAL --quiet \
+              --format json -o trivy.json .
+
+      - name: Poročilo (pade ob najdbah)
+        run: python3 .github/scripts/varnostno_porocilo.py semgrep.json trivy.json varnost.md
+
+      - name: Shrani varnostno poročilo
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: varnost
+          path: |
+            varnost.md
+            semgrep.json
+            trivy.json
+          retention-days: 7
+          if-no-files-found: ignore
+
+  komentar:
+    name: Poročilo v PR
+    needs: [megalinter, varnost]
+    # Vedno, a samo za PR-je iz istega repozitorija. Ta job ne izvaja kode iz PR-ja.
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: megalinter
+          path: megalinter
+        continue-on-error: true
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: varnost
+          path: varnost
+        continue-on-error: true
+
+      - name: Objavi ali posodobi komentar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          MEGALINTER: ${{ needs.megalinter.result }}
+          VARNOST: ${{ needs.varnost.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          OZNAKA="<!-- deskbooker-kakovost -->"
+          {
+            echo "$OZNAKA"
+            echo "## Kakovost in varnost: MegaLinter \`$MEGALINTER\`, varnost \`$VARNOST\`"
+            echo
+            cat varnost/varnost.md 2>/dev/null || echo "Varnostno poročilo ni na voljo."
+            echo
+            echo "<details><summary>Povzetek MegaLinter</summary>"
+            echo
+            head -c 30000 megalinter/megalinter-report.md 2>/dev/null || echo "Povzetek ni na voljo."
+            echo
+            echo "</details>"
+            echo
+            echo "Celotna poročila (artifacta \`megalinter\` in \`varnost\`): $RUN_URL"
+          } > komentar.md
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$OZNAKA\")) | .id" | head -n 1)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@komentar.md
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file komentar.md
+          fi
