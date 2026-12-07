@@ -143,16 +143,30 @@ izvedel na tem PR-ju; poročilo je v komentarju PR-ja.
   brez spremembe pragov. Lokalno: ista slika Trivy 0.77.0 na starem `go.mod`
   najde 17 HIGH, na novem 0; `govulncheck` brez najdb; `gofmt`, `go vet`,
   `go test -race` (s PostgreSQL 17) in `docker build` backenda uspejo.
+- Slika backenda: lokalni `trivy image` (Trivy 0.77.0, baza z dne 7. 12. 2026,
+  `--scanners vuln`, HIGH in CRITICAL, vključno s sistemskimi paketi) je na
+  `alpine:3.22` (3.22.8) našel 7 HIGH, vse s popravkom: `busybox`,
+  `busybox-binsh` in `ssl_client` 1.37.0-r20 (CVE-2026-140044), `libcrypto3`
+  in `libssl3` 3.5.9-r0 (CVE-2026-107494, CVE-2026-124709). `backend/Dockerfile`
+  in `backend/release.Dockerfile` zato uporabljata `alpine:3.25.0`, pripet na
+  digest (`sha256:6944…78bc`, izdaja 3. 12. 2026, podpora do 1. 11. 2028).
+  Nameščeno: `busybox` 1.38.0-r9, `libssl3`/`libcrypto3` 3.5.10-r0. Ista
+  preverba na obeh slikah (razvojna in izdajna iz binarnih datotek kot v CI):
+  0 najdb v Alpine paketih in Go binarnih datotekah, brez izjem. Obe sliki
+  sta z enkratno bazo PostgreSQL 17 izvedli migracije in vrnili
+  `/api/health/db` `{"database":"connected","status":"ok"}`, kot uporabnik `app`.
 - Pregled agent konfiguracije je pregledal `SKILL.md` brez najdb in objavil komentar;
   na namenskih slabih primerih je našel vse vrste težav.
 - `ci-cd.yml` iz naloge 5 ostane zelen na tej veji.
 
 ## Znane vrzeli
 
-- Trivy v CI pregleda le odvisnosti (`fs`), ne končne slike. Lokalni pregled
-  slike backenda najde 0 najdb v Go binarnih datotekah, a 7 HIGH v paketih
-  osnovne slike `alpine:3.22` (npr. `libssl3`, `ssl_client`); to ni del tega
-  popravka.
+- Trivy v CI pregleda le odvisnosti (`fs`), ne končne slike. Sliko backenda
+  sem pregledal lokalno (spodaj); ob novih CVE v Alpine paketih je treba
+  pregled ponoviti in posodobiti digest osnovne slike.
+- Trivy 0.77.0 Alpine 3.25 še nima na seznamu EOL in izpiše opozorilo
+  `This OS version is not on the EOL list`. Na zaznavo ranljivosti to ne
+  vpliva: baza ima vedro `alpine 3.25` z istimi CVE in verzijami popravkov.
 - Obstoječi frontend ima 9 napak ESLint po teh pravilih, vse zaradi
   kompleksnosti nad 15 (npr. `ResourceSearchPage`, `validateSearchFilters`).
   Pokažejo se, ko PR spremeni te datoteke. `frontend/eslint.config.js` iz
