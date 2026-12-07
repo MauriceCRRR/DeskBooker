@@ -15,6 +15,7 @@ import ResourceSearchPage from './components/ResourceSearchPage.jsx'
 import BookingConfirmPage from './components/BookingConfirmPage.jsx'
 import BookingSuccessPage from './components/BookingSuccessPage.jsx'
 import CheckInPage from './components/CheckInPage.jsx'
+import MyReservationsPage from './components/MyReservationsPage.jsx'
 import AnalyticsPage from './components/AnalyticsPage.jsx'
 import AnalyticsRoute from './components/AnalyticsRoute.jsx'
 import AdminUsersPage from './components/AdminUsersPage.jsx'
@@ -173,18 +174,6 @@ function ResourcePage({ path, title, description }) {
   )
 }
 
-function ComingSoonPage({ title, description }) {
-  return (
-    <Card className="info-page">
-      <StatusBadge tone="blue">V pripravi</StatusBadge>
-      <h1>{title}</h1>
-      <p>{description}</p>
-      <p className="demo-notice">Ta funkcionalnost bo dodana v naslednjih nalogah. Za zdaj je na voljo le osnovni uporabniški vmesnik.</p>
-      <ButtonLink to={paths.home} variant="secondary">Nazaj na začetno stran</ButtonLink>
-    </Card>
-  )
-}
-
 function NotFoundPage() {
   return (
     <Card className="info-page">
@@ -251,7 +240,7 @@ export default function App() {
           <Route path={paths.checkIn} element={<ProtectedRoute><CheckInPage /></ProtectedRoute>} />
           <Route path={paths.bookingSuccess} element={<ProtectedRoute><BookingSuccessPage /></ProtectedRoute>} />
           <Route path={paths.bookingConfirm} element={<ProtectedRoute><BookingConfirmPage /></ProtectedRoute>} />
-          <Route path={paths.reservations} element={<ProtectedRoute><ComingSoonPage title="Moje rezervacije" description="Tukaj boš spremljal in upravljal svoje rezervacije." /></ProtectedRoute>} />
+          <Route path={paths.reservations} element={<ProtectedRoute><MyReservationsPage /></ProtectedRoute>} />
           <Route path={paths.register} element={<RegisterPage />} />
           <Route path={paths.login} element={<LoginPage />} />
           <Route path="*" element={<NotFoundPage />} />
