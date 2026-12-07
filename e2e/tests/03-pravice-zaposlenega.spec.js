@@ -8,7 +8,7 @@ test('zaposleni ne vidi in ne odpre skrbniških strani', async ({ page }) => {
 
   const navigacija = page.getByRole('navigation', { name: 'Glavna navigacija' })
   await expect(navigacija.getByRole('link', { name: 'Iskanje virov' })).toBeVisible()
-  await expect(navigacija.getByRole('link', { name: 'Analitika' })).toHaveCount(1) // NAMERNA NAPAKA (demo)
+  await expect(navigacija.getByRole('link', { name: 'Analitika' })).toHaveCount(0)
   await expect(navigacija.getByRole('link', { name: 'Uporabniki' })).toHaveCount(0)
   await expect(navigacija.getByRole('link', { name: 'Dodaj vir' })).toHaveCount(0)
 
