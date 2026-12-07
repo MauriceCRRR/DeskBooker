@@ -1,0 +1,138 @@
+# Kakovost in varnost kode (naloga 8)
+
+Ta dokument opisuje preverjanja, ki tečejo ob vsakem pull requestu v `main`.
+Dopolnjujejo osnovni CI/CD iz naloge 5 (`.github/workflows/ci-cd.yml`), ki
+skrbi za teste enot in gradnjo. Datoteke iz naloge 5 tukaj niso spremenjene.
+
+| Workflow | Kdaj teče | Kaj preveri | Kdaj pade |
+| --- | --- | --- | --- |
+| `e2e.yml` | vsak PR v `main` | 5 E2E testov v brskalniku | padel test |
+| `quality.yml` | vsak PR v `main` | MegaLinter, Semgrep, Trivy | napaka linterja ali varnostna najdba |
+| `agent-config.yml` | PR, ki spremeni datoteke AI agentov | statični pregled konfiguracije | najdba |
+
+Vsi trije uporabljajo le `GITHUB_TOKEN`. Joba, ki izvajata kodo, imata pravico
+samo za branje (`contents: read`). Komentar v PR objavi ločen job s pravico
+`pull-requests: write`, ki kode iz PR-ja ne izvaja. Komentarji se objavijo le za
+PR-je iz istega repozitorija. Gesla za testno bazo in JWT ključ se ustvarijo
+naključno ob vsakem zagonu in se ne shranijo.
+
+## E2E testi (`e2e/`)
+
+Testi uporabljajo Playwright in tečejo proti celotni aplikaciji, ki jo zažene
+`docker compose up` (PostgreSQL, migracije, Go API, React prek nginx).
+Vsak test ustvari svoje račune, zato so testi neodvisni.
+
+| Test | Tok |
+| --- | --- |
+| `01-registracija-in-prijava` | neujemajoči gesli → registracija → napačno geslo → prijava → profil → odjava → zaščitena stran preusmeri na prijavo |
+| `02-urejanje-profila` | prijava → prazno ime se zavrne → sprememba imena in oddelka → ostane po osvežitvi |
+| `03-pravice-zaposlenega` | zaposleni ne vidi skrbniških povezav; `/analytics`, `/admin/users`, `/admin/resources/new` zavrnejo dostop |
+| `04-upravljanje-virov` | skrbnik doda mizo → vidi jo v seznamu in na `/desks` → deaktivira → ni je več na `/desks` |
+| `05-rezervacija-in-check-in` | skrbnik doda mizo → zaposleni poišče termin za jutri → potrdi rezervacijo → PIN → check-in še ni odprt → termin ni več prost |
+
+Skrbnika test nastavi v testni bazi z `docker compose exec postgres psql`,
+enako kot opisuje README, ker aplikacija nima privzetega skrbnika.
+
+Ob padlem testu Playwright shrani posnetek (`video.webm`), zaslonsko sliko in
+sled. Workflow jih naloži kot artifact `e2e-posnetki-napak` (hranjen 7 dni) in
+v PR doda komentar s povezavo na artifact.
+
+Lokalni zagon (aplikacija mora teči na `http://localhost:5173`):
+
+```bash
+docker compose up -d --build --wait
+cd e2e
+npm ci
+npx playwright install chromium
+npx playwright test
+```
+
+Za druga vrata nastavi `E2E_BASE_URL`, za drugo domeno registracije `E2E_EMAIL_DOMAIN`.
+
+## MegaLinter (`.mega-linter.yml`)
+
+Na PR-ju MegaLinter preveri samo spremenjene datoteke (`VALIDATE_ALL_CODEBASE: false`).
+Tako stare težave ne blokirajo novega dela, nova koda pa mora biti čista.
+
+| Linter | Del | Konfiguracija | Kaj preveri |
+| --- | --- | --- | --- |
+| `JAVASCRIPT_ES` | frontend, e2e | `eslint.config.js` | možne napake (neuporabljene spremenljivke, nedosegljiva koda, `==`), vzdrževanost (kompleksnost do 15, globina do 4, do 5 parametrov, do 300 vrstic) |
+| `GO_REVIVE` | backend | privzeta revive pravila | Go slog in vzdrževanost |
+| `COPYPASTE_JSCPD` | cel projekt | `.jscpd.json` | podvojena koda; prag 3 %, blok od 8 vrstic in 60 žetonov |
+| `REPOSITORY_SEMGREP` | spremenjene datoteke | `.semgrep/bliznjice.yml` | bližnjice (spodaj) |
+
+`jscpd` izpusti teste, migracije, SQL skripte, lock datoteke in dokumentacijo,
+ker je tam podobnost pričakovana. Ob uvedbi je bila podvojenost 1,06 %.
+
+### Pravila proti bližnjicam (`.semgrep/bliznjice.yml`)
+
+| Pravilo | Jezik | Primer, ki pade |
+| --- | --- | --- |
+| `prazen-catch` | JS/JSX | `try { ... } catch {}` |
+| `prazna-obravnava-napake-go` | Go | `if err != nil { }` |
+| `preskocen-test-js` | JS | `test.skip(...)`, `it.only(...)`, `test('x', { skip: true }, ...)` |
+| `preskocen-test-go` | Go | `t.Skip(...)`, razen kadar manjka testna nastavitev (`if url == "" { t.Skip(...) }`) |
+| `ni-implementirano` | JS | `throw new Error('Not implemented')` |
+| `ni-implementirano-go` | Go | `panic("not implemented")`, `errors.New("TODO")` |
+
+Pravila sem preizkusil na namenskih slabih primerih (vsa so se sprožila) in na
+obstoječi kodi. Obstoječa koda ima en prazen `catch` v
+`frontend/src/auth-session.js:18`; ker se pravila uporabijo le za spremenjene
+datoteke, ta PR ne pade, sprememba te datoteke pa bo zahtevala popravek.
+
+## Varnost (`quality.yml`, job `varnost`)
+
+- **Semgrep** z javnimi nabori `p/golang`, `p/javascript`, `p/react`, `p/secrets`
+  pregleda `frontend`, `backend` in `e2e`, brez prijave in brez metrik.
+- **Trivy** (`fs --scanners vuln`, HIGH in CRITICAL) pregleda odvisnosti v
+  `frontend/package-lock.json`, `e2e/package-lock.json` in `backend/go.mod`.
+- Skripta `.github/scripts/varnostno_porocilo.py` združi rezultate v tabelo
+  (mesto, pravilo ali CVE, kaj popraviti) in job pade ob vsaki najdbi.
+  Tabela gre v komentar PR-ja, ki se ob novem zagonu posodobi.
+
+Orodja tečejo iz Docker slik, pripetih na verzijo in digest. Akcije GitHub so
+pripete na commit SHA.
+
+## Pregled konfiguracije AI agentov (`agent-config.yml`)
+
+Workflow teče le, ko PR spremeni `.claude/`, `.mcp.json`, `AGENTS.md`,
+`CLAUDE.md`, `SKILL.md`, `.cursor/`, `.codex/`, `.gemini/`, `.vscode/mcp.json`
+ali `.github/copilot-instructions.md`. Skripta
+`.github/scripts/agent_config_pregled.py` spremenjene datoteke samo prebere
+in išče skrivnosti, žetone v konfiguraciji, izklop varovalk (npr.
+`bypassPermissions`), prenos in zagon skript s spleta, nepripete MCP pakete,
+nešifrirane MCP URL-je, poskuse prompt injectiona in nevidne znake.
+MCP strežnikov iz PR-ja nikoli ne zažene. Rezultat objavi kot komentar v PR.
+
+Snyk Agent Scan ni uporabljen: potrebuje Snyk račun in `SNYK_TOKEN`, za
+pridobivanje opisov orodij pa zažene stdio MCP strežnike ali se poveže na
+oddaljene. Na nepreverjenem PR-ju tega nočemo, zato je uporabljen ožji
+statični pregled.
+
+## Skladnost z ADR (`.claude/skills/skladnost-z-adr/SKILL.md`)
+
+Dostopa do GitHub Agentic Workflows (GitHub Education) nisem mogel preveriti,
+zato je uporabljena zamenjava: skill za Claude Code. Agent prebere diff PR-ja,
+ADR-je v `docs/adr/` in povezano specifikacijo, nato poda tabelo neskladij z
+mestom in predlogom popravka. Nejasna pravila označi kot dvoumnost. Skill sem
+izvedel na tem PR-ju; poročilo je v komentarju PR-ja.
+
+## Znane vrzeli
+
+- **Trivy najde 17 ranljivosti HIGH** v `golang.org/x/crypto` v0.45.0 in
+  `golang.org/x/net` v0.47.0 (backend). Varnostni job zato pade, dokler
+  odvisnosti niso posodobljene. Popravek: `x/crypto` ≥ v0.55.0 in
+  `x/net` ≥ v0.62.0. `x/net` v0.62.0 zahteva Go 1.26, zato je treba hkrati
+  posodobiti `go` v `backend/go.mod`, sliko `golang:1.25-alpine` v
+  `backend/Dockerfile` in zahtevo v README. To ni del te naloge, ker posega v
+  gradnjo iz naloge 5.
+- Obstoječa koda ima 11 napak ESLint (npr. kompleksnost
+  `ResourceSearchPage`, neuporabljen uvoz `Navigate` v `ManagerRoute.jsx`).
+  Pokažejo se, ko PR spremeni te datoteke.
+- Skript za varnostno poročilo in pregled agentov se izvede iz kode PR-ja.
+  Job ima le pravico za branje, zato spremenjen skript ne more pisati v
+  repozitorij; lahko pa skrije najdbe, zato mora spremembe teh skript
+  pregledati človek.
+- Komentarji se ne objavijo za PR-je iz tujih forkov, ker GitHub tam
+  `GITHUB_TOKEN` omeji na branje. Rezultati so takrat v artifactih in v
+  povzetku zagona.
