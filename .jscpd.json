@@ -1,9 +1,19 @@
 {
+  "path": [
+    "."
+  ],
   "threshold": 3,
   "minTokens": 60,
   "minLines": 8,
-  "format": ["javascript", "jsx", "go"],
-  "reporters": ["console", "markdown"],
+  "format": [
+    "javascript",
+    "jsx",
+    "go"
+  ],
+  "reporters": [
+    "console",
+    "markdown"
+  ],
   "absolute": false,
   "gitignore": true,
   "ignore": [
