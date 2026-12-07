@@ -1,0 +1,201 @@
+# DeskBooker CI/CD
+#   lint, build, test  -> run on every pull request and every push to main
+#   deploy             -> only after a push (merge) to main, and only when all three are green
+name: CI/CD
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "22"
+  GO_VERSION: "1.25"
+
+jobs:
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend lint (ESLint)
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - name: Backend lint (gofmt + go vet)
+        working-directory: backend
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "These files are not gofmt-formatted:"; echo "$unformatted"; exit 1
+          fi
+          go vet ./...
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend build (Vite)
+        working-directory: frontend
+        env:
+          # Built for GitHub Pages, so the deploy job can publish it unchanged.
+          VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          VITE_API_BASE_URL: ${{ vars.API_BASE_URL }}
+          VITE_REGISTRATION_EMAIL_DOMAIN: ${{ vars.REGISTRATION_EMAIL_DOMAIN }}
+        run: |
+          npm ci
+          npm run build
+          cp dist/index.html dist/404.html   # SPA routes such as /desks work after a reload
+      - uses: actions/upload-artifact@v7
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          if-no-files-found: error
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - name: Backend build (Linux binaries + migrations)
+        working-directory: backend
+        env:
+          CGO_ENABLED: "0"
+          GOOS: linux
+          GOARCH: amd64
+        run: |
+          go build -trimpath -o release/server ./cmd/server
+          go build -trimpath -o release/migrate ./cmd/migrate
+          cp -r migrations release/migrations
+      - uses: actions/upload-artifact@v7
+        with:
+          name: backend-release
+          path: backend/release
+          if-no-files-found: error
+
+  test:
+    name: test
+    runs-on: ubuntu-latest
+    services:
+      # Empty, throw-away database for the backend integration test.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: deskbooker_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U ci -d deskbooker_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Frontend tests with coverage
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run test:coverage
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version: ${{ env.GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - name: Backend tests with coverage (incl. PostgreSQL integration test)
+        working-directory: backend
+        env:
+          CHECK_IN_TEST_DATABASE_URL: postgres://ci:ci@localhost:5432/deskbooker_test?sslmode=disable
+        run: |
+          go test -race -count=1 -coverprofile=coverage.out ./...
+          go tool cover -func=coverage.out | tail -1
+          go tool cover -html=coverage.out -o coverage.html
+
+      - name: Archive coverage reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: |
+            frontend/coverage/lcov.info
+            backend/coverage.out
+            backend/coverage.html
+
+  deploy:
+    name: deploy
+    needs: [lint, build, test]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      packages: write
+    steps:
+      - uses: actions/checkout@v7   # only for backend/release.Dockerfile; nothing is compiled here
+
+      # The deploy job reuses the artifacts from the build job; it never rebuilds.
+      - uses: actions/download-artifact@v8
+        with:
+          name: frontend-dist
+          path: frontend-dist
+      - uses: actions/download-artifact@v8
+        with:
+          name: backend-release
+          path: backend-release
+
+      - name: Deploy frontend to GitHub Pages
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: frontend-dist
+      - id: pages
+        uses: actions/deploy-pages@v5
+
+      - name: Publish backend image to GitHub Container Registry
+        run: |
+          image=ghcr.io/${GITHUB_REPOSITORY,,}-backend
+          chmod +x backend-release/server backend-release/migrate
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker build -f backend/release.Dockerfile -t "$image:${GITHUB_SHA}" -t "$image:latest" backend-release
+          docker push --all-tags "$image"
+
+      - name: Tell the backend host to pull the new image
+        env:
+          BACKEND_DEPLOY_HOOK_URL: ${{ secrets.BACKEND_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$BACKEND_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::BACKEND_DEPLOY_HOOK_URL is not set in the production environment; backend host not updated."
+            exit 0
+          fi
+          curl -fsS -X POST "$BACKEND_DEPLOY_HOOK_URL" > /dev/null
