@@ -4,7 +4,7 @@ import { ApiError, configFromEnv, createApi } from './api.js'
 
 const settings = { apiUrl: 'http://api.test/api', email: 'mcp-agent@example.com', password: 'secret' }
 
-// Lažni fetch: beleži zahteve in vrača pripravljene odgovore po vrsti.
+// Lazni fetch: belezi zahteve in vraca pripravljene odgovore po vrsti.
 function fakeFetch(...responses) {
   const calls = []
   const fetchImpl = async (url, request) => {
@@ -62,6 +62,6 @@ test('desk with parking posts to the US-13 route', async () => {
 })
 
 test('wrong credentials fail with the API status', async () => {
-  const { fetchImpl } = fakeFetch({ status: 401, body: { error: { code: 'invalid_credentials', message: 'Neveljavno uporabniško ime ali geslo' } } })
+  const { fetchImpl } = fakeFetch({ status: 401, body: { error: { code: 'invalid_credentials', message: 'Neveljavno uporabnisko ime ali geslo' } } })
   await assert.rejects(createApi({ ...settings, fetchImpl }).myReservations(), error => error.status === 401)
 })

@@ -1,4 +1,3 @@
-// MCP strežnik DeskBooker: orodja in vira nad REST API-jem.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { z } from 'zod'
 
@@ -6,7 +5,7 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Datum mora biti YYYY-MM-DD
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Ura mora biti HH:MM')
 const resourceType = z.enum(['DESK', 'MEETING_ROOM', 'PARKING_SPOT'])
 
-// Čas v pisarni (Europe/Ljubljana) pretvori v RFC 3339 z odmikom, npr.
+// Cas v pisarni (Europe/Ljubljana) pretvori v RFC 3339 z odmikom, npr.
 // officeDateTime('2026-12-10', '08:00') -> '2026-12-10T08:00:00+01:00'.
 export function officeDateTime(day, clock) {
   const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'Europe/Ljubljana', timeZoneName: 'longOffset' })
@@ -17,7 +16,6 @@ export function officeDateTime(day, clock) {
 
 const json = data => JSON.stringify(data, null, 2)
 
-// Orodje vrne podatke kot JSON besedilo; napako API-ja kot razumljivo sporočilo.
 async function result(call) {
   try {
     return { content: [{ type: 'text', text: json(await call()) }] }
@@ -31,27 +29,27 @@ export function createServer(api) {
   const server = new McpServer({ name: 'deskbooker', version: '0.1.0' })
 
   server.registerTool('isci_proste_vire', {
-    title: 'Išči proste vire',
-    description: 'Vrne aktivne mize, sejne sobe ali parkirišča, ki so prosti v izbranem terminu. Čas je v pasu Europe/Ljubljana.',
+    title: 'Isci proste vire',
+    description: 'Vrne aktivne mize, sejne sobe ali parkirisca, ki so prosti v izbranem terminu. Cas je v pasu Europe/Ljubljana.',
     inputSchema: {
-      date, start: time.describe('Začetek, HH:MM'), end: time.describe('Konec, HH:MM'),
-      type: resourceType.optional().describe('Vrsta vira; brez tega išče po vseh'),
+      date, start: time.describe('Zacetek, HH:MM'), end: time.describe('Konec, HH:MM'),
+      type: resourceType.optional().describe('Vrsta vira; brez tega isce po vseh'),
     },
     annotations: { readOnlyHint: true },
   }, ({ type, ...window }) => result(() => api.searchResources(type ? { ...window, type } : window)))
 
   server.registerTool('moje_rezervacije', {
     title: 'Moje rezervacije',
-    description: 'Vrne vse rezervacije računa, s katerim je prijavljen MCP strežnik, skupaj z virom in statusom.',
+    description: 'Vrne vse rezervacije racuna, s katerim je prijavljen MCP streznik, skupaj z virom in statusom.',
     annotations: { readOnlyHint: true },
   }, () => result(() => api.myReservations()))
 
   server.registerTool('rezerviraj_vir', {
     title: 'Rezerviraj vir',
-    description: 'Ustvari potrjeno rezervacijo vira za račun MCP strežnika. Vrne rezervacijo in PIN za check-in, ki se pokaže samo enkrat. Čas je v pasu Europe/Ljubljana.',
+    description: 'Ustvari potrjeno rezervacijo vira za racun MCP streznika. Vrne rezervacijo in PIN za check-in, ki se pokaze samo enkrat. Cas je v pasu Europe/Ljubljana.',
     inputSchema: {
       resource_id: z.string().uuid().describe('ID vira iz orodja isci_proste_vire'),
-      date, start: time.describe('Začetek, HH:MM'), end: time.describe('Konec, HH:MM'),
+      date, start: time.describe('Zacetek, HH:MM'), end: time.describe('Konec, HH:MM'),
     },
     annotations: { readOnlyHint: false, destructiveHint: false },
   }, ({ resource_id, date: day, start, end }) => result(() => api.createReservation({
@@ -59,11 +57,11 @@ export function createServer(api) {
   })))
 
   server.registerTool('rezerviraj_mizo_s_parkiriscem', {
-    title: 'Rezerviraj mizo s parkiriščem',
-    description: 'Rezervira mizo za račun MCP strežnika in nato prvo prosto parkirno mesto za isti termin (US-13). Miza ostane rezervirana, tudi če parkirišča ni: parking.status je BOOKED, FULL ali FAILED. Vrne oba PIN-a. Čas je v pasu Europe/Ljubljana.',
+    title: 'Rezerviraj mizo s parkiriscem',
+    description: 'Rezervira mizo za racun MCP streznika in nato prvo prosto parkirno mesto za isti termin (US-13). Miza ostane rezervirana, tudi ce parkirisca ni: parking.status je BOOKED, FULL ali FAILED. Vrne oba PIN-a. Cas je v pasu Europe/Ljubljana.',
     inputSchema: {
       desk_id: z.string().uuid().describe('ID mize iz orodja isci_proste_vire (vrsta DESK)'),
-      date, start: time.describe('Začetek, HH:MM'), end: time.describe('Konec, HH:MM'),
+      date, start: time.describe('Zacetek, HH:MM'), end: time.describe('Konec, HH:MM'),
     },
     annotations: { readOnlyHint: false, destructiveHint: false },
   }, ({ desk_id, date: day, start, end }) => result(() => api.createDeskWithParking({
@@ -71,8 +69,8 @@ export function createServer(api) {
   })))
 
   server.registerTool('preklici_rezervacijo', {
-    title: 'Prekliči rezervacijo',
-    description: 'Prekliče lastno rezervacijo s statusom PENDING ali CONFIRMED, ki se še ni končala. Termin se takoj sprosti.',
+    title: 'Preklici rezervacijo',
+    description: 'Preklice lastno rezervacijo s statusom PENDING ali CONFIRMED, ki se se ni koncala. Termin se takoj sprosti.',
     inputSchema: { reservation_id: z.string().uuid().describe('ID rezervacije iz orodja moje_rezervacije') },
     annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false },
   }, ({ reservation_id }) => result(() => api.cancelReservation(reservation_id)))
@@ -81,7 +79,7 @@ export function createServer(api) {
 
   server.registerResource('moje-rezervacije', 'deskbooker://rezervacije/moje', {
     title: 'Moje rezervacije',
-    description: 'Trenutni seznam rezervacij računa MCP strežnika (model Reservation z virom).',
+    description: 'Trenutni seznam rezervacij racuna MCP streznika (model Reservation z virom).',
     mimeType: 'application/json',
   }, async uri => jsonResource(uri.href, await api.myReservations()))
 

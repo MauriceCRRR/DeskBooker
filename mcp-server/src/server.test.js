@@ -7,7 +7,7 @@ import { createServer, officeDateTime } from './server.js'
 
 const resourceId = '11111111-1111-4111-8111-111111111111'
 
-// Pravi MCP odjemalec in strežnik, povezana v pomnilniku; API je lažen.
+// Pravi MCP odjemalec in streznik, povezana v pomnilniku; API je lazen.
 async function connect(api) {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair()
   const client = new Client({ name: 'test', version: '1.0.0' })
@@ -86,7 +86,7 @@ test('invalid input is rejected before the API is called', async () => {
 })
 
 test('API errors come back as tool errors with status and code', async () => {
-  const client = await connect({ cancelReservation: async () => { throw new ApiError(409, 'cancel_not_allowed', 'Rezervacije v tem stanju ni mogoče preklicati') } })
+  const client = await connect({ cancelReservation: async () => { throw new ApiError(409, 'cancel_not_allowed', 'Reservation can no longer be cancelled') } })
   const outcome = await client.callTool({ name: 'preklici_rezervacijo', arguments: { reservation_id: resourceId } })
   assert.equal(outcome.isError, true)
   assert.match(text(outcome), /409 cancel_not_allowed/)

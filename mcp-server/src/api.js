@@ -1,5 +1,4 @@
-// Odjemalec DeskBooker REST API-ja za MCP strežnik.
-// Prijavi se z namenskim računom iz okolja in žeton hrani samo v pomnilniku.
+// Odjemalec DeskBooker API-ja; zeton namenskega racuna hrani samo v pomnilniku.
 
 export class ApiError extends Error {
   constructor(status, code, message) {
@@ -47,7 +46,7 @@ export function createApi({ apiUrl, email, password, fetchImpl = fetch }) {
     return fetchImpl(apiUrl + path, { method, headers, body: body && JSON.stringify(body) })
   }
 
-  // Žeton velja 15 minut; ob 401 se prijavimo znova in zahtevo enkrat ponovimo.
+  // Zeton velja 15 minut; ob 401 se prijavimo znova in zahtevo enkrat ponovimo.
   async function request(method, path, body) {
     if (!token) await login()
     let response = await send(method, path, body)

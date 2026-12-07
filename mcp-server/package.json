@@ -2,7 +2,7 @@
   "name": "deskbooker-mcp-server",
   "private": true,
   "version": "0.1.0",
-  "description": "MCP strežnik nad DeskBooker REST API-jem",
+  "description": "MCP streznik nad DeskBooker REST API-jem",
   "type": "module",
   "engines": { "node": ">=22.12" },
   "scripts": {
