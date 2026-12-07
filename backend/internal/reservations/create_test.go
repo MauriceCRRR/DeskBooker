@@ -34,7 +34,7 @@ func createTest(t *testing.T,store *fakeCreator,body string,authorized bool)*htt
 }
 func TestCreateReservationUsesTrustedJWTSubject(t *testing.T){
  store:=&fakeCreator{}
- body:=`{"resource_id":"`+resourceID+`","starts_at":"2026-11-10T09:00:00+01:00","ends_at":"2026-11-10T10:00:00+01:00"}`
+ body:=`{"resource_id":"`+resourceID+`","starts_at":"2030-01-10T09:00:00+01:00","ends_at":"2030-01-10T10:00:00+01:00"}`
  response:=createTest(t,store,body,true)
  if response.Code!=201||store.called!=1||store.input.UserID!="trusted-user"||
   !strings.Contains(response.Body.String(),`"status":"CONFIRMED"`)||
@@ -64,7 +64,7 @@ func TestOldAndExcessivelyLongReservationRejected(t *testing.T){
  _=time.Now()
 }
 func TestConflictAndDBErrorMapping(t *testing.T){
- body:=`{"resource_id":"`+resourceID+`","starts_at":"2026-11-10T09:00:00Z","ends_at":"2026-11-10T10:00:00Z"}`
+ body:=`{"resource_id":"`+resourceID+`","starts_at":"2030-01-10T09:00:00Z","ends_at":"2030-01-10T10:00:00Z"}`
  for _,tc:=range []struct{err error;status int}{
   {&pgconn.PgError{Code:"23P01"},409},{errors.New("sensitive error"),500},
  }{
