@@ -26,12 +26,13 @@ test('lists five described tools, read-only and write ones, and two resources', 
   const client = await connect({})
   const { tools } = await client.listTools()
   assert.deepEqual(tools.map(tool => tool.name).sort(),
-    ['isci_proste_vire', 'moje_rezervacije', 'najdi_sodelavca', 'preklici_rezervacijo', 'rezerviraj_vir'])
+    ['isci_proste_vire', 'moje_rezervacije', 'preklici_rezervacijo', 'rezerviraj_mizo_s_parkiriscem', 'rezerviraj_vir'])
   for (const tool of tools) assert.ok(tool.description.length > 20, tool.name)
   const byName = Object.fromEntries(tools.map(tool => [tool.name, tool]))
   assert.equal(byName.isci_proste_vire.annotations.readOnlyHint, true)
   assert.equal(byName.preklici_rezervacijo.annotations.destructiveHint, true)
   assert.deepEqual(byName.rezerviraj_vir.inputSchema.required.sort(), ['date', 'end', 'resource_id', 'start'])
+  assert.deepEqual(byName.rezerviraj_mizo_s_parkiriscem.inputSchema.required.sort(), ['date', 'desk_id', 'end', 'start'])
   const { resources } = await client.listResources()
   assert.deepEqual(resources.map(resource => resource.uri).sort(), ['deskbooker://rezervacije/moje', 'deskbooker://viri'])
 })
@@ -40,7 +41,6 @@ test('read tools pass validated arguments to the API', async () => {
   const calls = []
   const client = await connect({
     searchResources: async filters => { calls.push(filters); return { resources: [{ id: resourceId, name: 'Miza A1' }] } },
-    findColleagues: async (name, date) => { calls.push([name, date]); return { colleagues: [] } },
     myReservations: async () => ({ reservations: [] }),
   })
   const found = await client.callTool({ name: 'isci_proste_vire', arguments: { date: '2026-12-10', start: '08:00', end: '16:00', type: 'DESK' } })
@@ -48,8 +48,6 @@ test('read tools pass validated arguments to the API', async () => {
   assert.deepEqual(calls[0], { date: '2026-12-10', start: '08:00', end: '16:00', type: 'DESK' })
   await client.callTool({ name: 'isci_proste_vire', arguments: { date: '2026-12-10', start: '08:00', end: '16:00' } })
   assert.equal('type' in calls[1], false)
-  await client.callTool({ name: 'najdi_sodelavca', arguments: { name: '  Novak ', date: '2026-12-10' } })
-  assert.deepEqual(calls[2], ['Novak', '2026-12-10'])
   assert.match(text(await client.callTool({ name: 'moje_rezervacije', arguments: {} })), /"reservations": \[\]/)
 })
 
@@ -57,6 +55,7 @@ test('write tools book with office time and cancel by ID', async () => {
   const calls = []
   const client = await connect({
     createReservation: async body => { calls.push(body); return { reservation: { id: resourceId, status: 'CONFIRMED' }, check_in_pin: '0042' } },
+    createDeskWithParking: async body => { calls.push(body); return { reservation: { status: 'CONFIRMED' }, parking: { status: 'FULL' } } },
     cancelReservation: async id => { calls.push(id); return { reservation: { id, status: 'CANCELLED' } } },
   })
   const booked = await client.callTool({ name: 'rezerviraj_vir', arguments: { resource_id: resourceId, date: '2026-12-10', start: '08:00', end: '16:00' } })
@@ -65,6 +64,9 @@ test('write tools book with office time and cancel by ID', async () => {
   const cancelled = await client.callTool({ name: 'preklici_rezervacijo', arguments: { reservation_id: resourceId } })
   assert.match(text(cancelled), /CANCELLED/)
   assert.equal(calls[1], resourceId)
+  const both = await client.callTool({ name: 'rezerviraj_mizo_s_parkiriscem', arguments: { desk_id: resourceId, date: '2026-07-01', start: '08:00', end: '16:00' } })
+  assert.match(text(both), /"status": "FULL"/)
+  assert.deepEqual(calls[2], { resource_id: resourceId, starts_at: '2026-07-01T08:00:00+02:00', ends_at: '2026-07-01T16:00:00+02:00' })
 })
 
 test('invalid input is rejected before the API is called', async () => {
@@ -74,7 +76,7 @@ test('invalid input is rejected before the API is called', async () => {
     ['isci_proste_vire', { date: 'jutri', start: '08:00', end: '16:00' }],
     ['isci_proste_vire', { date: '2026-12-10', start: '8h', end: '16:00' }],
     ['isci_proste_vire', { date: '2026-12-10', start: '08:00', end: '16:00', type: 'ROCKET' }],
-    ['najdi_sodelavca', { name: 'n', date: '2026-12-10' }],
+    ['rezerviraj_mizo_s_parkiriscem', { desk_id: resourceId, date: '2026-12-10', start: '16:00' }],
     ['rezerviraj_vir', { resource_id: 'not-a-uuid', date: '2026-12-10', start: '08:00', end: '16:00' }],
     ['preklici_rezervacijo', {}],
   ]) {

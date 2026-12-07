@@ -61,8 +61,8 @@ export function createApi({ apiUrl, email, password, fetchImpl = fetch }) {
   return {
     searchResources: filters => request('GET', '/resources?' + new URLSearchParams(filters)),
     myReservations: () => request('GET', '/reservations'),
-    findColleagues: (name, date) => request('GET', '/colleagues?' + new URLSearchParams({ name, date })),
     createReservation: reservation => request('POST', '/reservations', reservation),
+    createDeskWithParking: reservation => request('POST', '/reservations/with-parking', reservation),
     cancelReservation: id => request('POST', '/reservations/' + encodeURIComponent(id) + '/cancel'),
   }
 }

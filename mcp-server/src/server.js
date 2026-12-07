@@ -46,13 +46,6 @@ export function createServer(api) {
     annotations: { readOnlyHint: true },
   }, () => result(() => api.myReservations()))
 
-  server.registerTool('najdi_sodelavca', {
-    title: 'Najdi sodelavca',
-    description: 'Po delu imena ali priimka poišče sodelavce in pove, katero mizo ali sejno sobo imajo rezervirano na izbrani dan (danes do 30 dni naprej).',
-    inputSchema: { name: z.string().trim().min(2).max(50).describe('Del imena ali priimka'), date },
-    annotations: { readOnlyHint: true },
-  }, ({ name, date: day }) => result(() => api.findColleagues(name, day)))
-
   server.registerTool('rezerviraj_vir', {
     title: 'Rezerviraj vir',
     description: 'Ustvari potrjeno rezervacijo vira za račun MCP strežnika. Vrne rezervacijo in PIN za check-in, ki se pokaže samo enkrat. Čas je v pasu Europe/Ljubljana.',
@@ -63,6 +56,18 @@ export function createServer(api) {
     annotations: { readOnlyHint: false, destructiveHint: false },
   }, ({ resource_id, date: day, start, end }) => result(() => api.createReservation({
     resource_id, starts_at: officeDateTime(day, start), ends_at: officeDateTime(day, end),
+  })))
+
+  server.registerTool('rezerviraj_mizo_s_parkiriscem', {
+    title: 'Rezerviraj mizo s parkiriščem',
+    description: 'Rezervira mizo za račun MCP strežnika in nato prvo prosto parkirno mesto za isti termin (US-13). Miza ostane rezervirana, tudi če parkirišča ni: parking.status je BOOKED, FULL ali FAILED. Vrne oba PIN-a. Čas je v pasu Europe/Ljubljana.',
+    inputSchema: {
+      desk_id: z.string().uuid().describe('ID mize iz orodja isci_proste_vire (vrsta DESK)'),
+      date, start: time.describe('Začetek, HH:MM'), end: time.describe('Konec, HH:MM'),
+    },
+    annotations: { readOnlyHint: false, destructiveHint: false },
+  }, ({ desk_id, date: day, start, end }) => result(() => api.createDeskWithParking({
+    resource_id: desk_id, starts_at: officeDateTime(day, start), ends_at: officeDateTime(day, end),
   })))
 
   server.registerTool('preklici_rezervacijo', {

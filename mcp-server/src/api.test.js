@@ -22,15 +22,15 @@ test('config requires all three environment variables and trims the URL', () => 
 })
 
 test('logs in once with the dedicated account and reuses the token', async () => {
-  const { calls, fetchImpl } = fakeFetch({ body: { access_token: 'T1' } }, { body: { reservations: [] } }, { body: { colleagues: [] } })
+  const { calls, fetchImpl } = fakeFetch({ body: { access_token: 'T1' } }, { body: { reservations: [] } }, { body: { resources: [] } })
   const api = createApi({ ...settings, fetchImpl })
   assert.deepEqual(await api.myReservations(), { reservations: [] })
-  await api.findColleagues('Žiga N', '2026-12-10')
+  await api.searchResources({ type: 'PARKING_SPOT', date: '2026-12-10' })
   assert.equal(calls.length, 3)
   assert.equal(calls[0].url, 'http://api.test/api/auth/login')
   assert.deepEqual(JSON.parse(calls[0].body), { email: 'mcp-agent@example.com', password: 'secret' })
   assert.equal(calls[1].headers.Authorization, 'Bearer T1')
-  assert.equal(calls[2].url, 'http://api.test/api/colleagues?name=%C5%BDiga+N&date=2026-12-10')
+  assert.equal(calls[2].url, 'http://api.test/api/resources?type=PARKING_SPOT&date=2026-12-10')
 })
 
 test('logs in again when the token expires and repeats the request once', async () => {
@@ -51,6 +51,14 @@ test('sends reservation JSON and turns API errors into ApiError', async () => {
     error instanceof ApiError && error.status === 409 && error.code === 'reservation_conflict')
   assert.equal(calls[1].headers['Content-Type'], 'application/json')
   assert.deepEqual(JSON.parse(calls[1].body), reservation)
+})
+
+test('desk with parking posts to the US-13 route', async () => {
+  const { calls, fetchImpl } = fakeFetch({ body: { access_token: 'T' } }, { status: 201, body: { parking: { status: 'FULL' } } })
+  const result = await createApi({ ...settings, fetchImpl }).createDeskWithParking({ resource_id: 'd', starts_at: 'a', ends_at: 'b' })
+  assert.equal(result.parking.status, 'FULL')
+  assert.equal(calls[1].url, 'http://api.test/api/reservations/with-parking')
+  assert.equal(calls[1].method, 'POST')
 })
 
 test('wrong credentials fail with the API status', async () => {
