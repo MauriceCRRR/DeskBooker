@@ -15,7 +15,7 @@
       "Bash(git push:*)"
     ]
   },
-  "enabledMcpjsonServers": ["deskbooker-db"],
+  "enabledMcpjsonServers": ["deskbooker-db", "deskbooker"],
   "hooks": {
     "PreToolUse": [
       {

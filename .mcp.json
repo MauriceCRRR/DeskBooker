@@ -2,9 +2,25 @@
   "mcpServers": {
     "deskbooker-db": {
       "command": "npx",
-      "args": ["-y", "@bytebase/dbhub@2.1.0", "--transport", "stdio"],
+      "args": [
+        "-y",
+        "@bytebase/dbhub@2.1.0",
+        "--transport",
+        "stdio"
+      ],
       "env": {
         "DSN": "${DESKBOOKER_DEV_DATABASE_URL}"
+      }
+    },
+    "deskbooker": {
+      "command": "node",
+      "args": [
+        "mcp-server/src/index.js"
+      ],
+      "env": {
+        "DESKBOOKER_API_URL": "${DESKBOOKER_API_URL:-http://localhost:8080/api}",
+        "DESKBOOKER_MCP_EMAIL": "${DESKBOOKER_MCP_EMAIL}",
+        "DESKBOOKER_MCP_PASSWORD": "${DESKBOOKER_MCP_PASSWORD}"
       }
     }
   }
