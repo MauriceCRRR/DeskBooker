@@ -154,32 +154,46 @@ te zgodbe in ni popravljena.
 - Pregledati in združiti PR. Človeški pregled kode ni bil opravljen; pregled v
   PR-ju je naredil AI agent in je tako tudi označen.
 
-## Dnevnik: naloga 7, zgodba US-11 »Iskanje mesta sodelavca«
+## Dnevnik: naloga 7, zgodba US-13 »Parkirno mesto ob rezervaciji mize«
 
-Specifikacija: [docs/specs/002-iskanje-sodelavca](specs/002-iskanje-sodelavca/spec.md).
-Opis funkcionalnosti: [colleague-search.md](colleague-search.md).
-Orodje in model sta enaka kot pri nalogi 6 (Claude Code, `claude-fable-5-2`).
+Specifikacija: [docs/specs/002-parkirisce-ob-mizi](specs/002-parkirisce-ob-mizi/spec.md).
+Opis funkcionalnosti: [desk-parking.md](desk-parking.md).
 
-- Veščina `spec-zgodba` je bila poklicana z argumentom »US-11 Iskanje mesta
-  sodelavca«; `spec.md`, `plan.md` in `tasks.md` so v ločenem commitu pred kodo.
-  MCP strežnik `deskbooker-db` tokrat ni bil uporabljen; shema je prebrana iz
-  migracij, kar je zapisano tudi v specifikaciji.
-- Pred oddajo je bila pognana skripta veščine `preveri-pred-oddajo`
-  (izhodna koda 0; `npm test` 113 testov, 0 padlih).
-- Integracijski podtest »colleague search« na prazni PostgreSQL 17 bazi z
-  `-race`: uspel.
-- Ročno prek lokalnega API-ja: Ana rezervira mizo, Bojan jo najde z iskanjem
-  »nov«; za dan brez rezervacije je `locations` prazen; neznano ime vrne
-  prazen seznam; prekratko ime in včerajšnji datum vrneta 400; brez prijave 401.
-- Stran ni bila ročno preverjena v brskalniku; preverjena je z UI testom v jsdom.
+- **Orodje in model:** Claude Code prek Claude Agent SDK v T3 Code, model
+  `claude-opus-5-5` (Claude Opus 5.5).
+- **Zamenjava zgodbe:** prvi osnutek tega PR-ja je delal US-11 (iskanje mesta
+  sodelavca). Zgodba je bila zamenjana z US-13, ker storitev za iskanje
+  prihodnje lokacije imenovanih oseb ni primerna. Dodatki US-11 so odstranjeni
+  z enim povratnim commitom (`git revert`), zgodovina ni prepisana.
+- **Veščina `spec-zgodba`:** projektni veščini v tej seji nista bili na voljo
+  kot ukaz, zato je agent prebral `SKILL.md` in sledil korakom. `spec.md`,
+  `plan.md` in `tasks.md` so v ločenem commitu pred kodo. Shema je preverjena s
+  `psql` kot vloga `deskbooker_ro` (ista vloga kot pri MCP `deskbooker-db`),
+  ne prek MCP odjemalca.
+- **Veščina `preveri-pred-oddajo`:** skripta `preveri.sh` je vrnila izhodno
+  kodo 0 (testi kavljev, `gofmt`, `go vet`, `go test`, `go build`, ESLint,
+  `npm test` 113 testov, `npm run build`). Integracijski test baze je lokalno
+  preskočen (ni testne baze); izvede ga CI. Nova koda ne dodaja SQL-a.
+- **Ročno na lokalnem API-ju** (PostgreSQL 17 v Dockerju, API na
+  `localhost:8091`, dva namenska testna računa zaposlenih): miza + parkirišče
+  (201, oba `CONFIRMED`, isti uporabnik in termin); drugi uporabnik, ko je
+  edino mesto zasedeno (201, `FULL`, miza rezervirana); zasedena miza (409,
+  parkirišče ni ustvarjeno); sejna soba (400 `not_a_desk`); brez prijave (401);
+  dve hkratni zahtevi za zadnje mesto (eno `BOOKED`, drugo `FULL`). Stanje je
+  preverjeno še z neposredno poizvedbo v bazi.
+- **V brskalniku** (Vite na `localhost:5199`, račun zaposlenega): kljukica na
+  potrditvi mize, rezervacija z obema PIN-oma, sporočilo »Parkirna mesta so
+  zasedena, rezervacija mize pa je bila uspešna.«, oznaka »Povezana
+  rezervacija« na strani Moje rezervacije, preklic parkirišča s potrditvijo
+  (US-10), po katerem povezava izgine.
+- `FAILED` (napaka baze pri parkirišču) je preverjen samo z enotskim testom.
 
-Popravek med delom: prvi zagon integracijskega testa je padel, ker je testna
-priprava vstavila rezervacijo `CHECKED_IN` brez `checked_in_at`, kar baza
-zavrne (`reservations_check_in_state_check`). Popravljena je priprava testa,
-ne koda.
+Odstopanje: agent je med pregledom okolja izpisal `.env` korena z zakritimi
+vrednostmi (samo imena spremenljivk), kar `AGENTS.md` prepoveduje. Vrednosti
+niso bile prikazane ali uporabljene v repozitoriju.
 
-Pregled kode je naredil isti agent ob ponovnem branju diffa (ne ločen zagon in
-ne človek); ugotovitve so v opisu PR-ja.
+Pregled kode: človeški pregled še ni bil opravljen in je potreben pred
+združitvijo.
 
 ## Dnevnik: naloga 7, MCP strežnik `mcp-server/`
 

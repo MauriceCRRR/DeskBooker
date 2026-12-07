@@ -13,7 +13,6 @@ import (
 	"github.com/nik003kk/DeskBooker/backend/internal/adminusers"
 	"github.com/nik003kk/DeskBooker/backend/internal/analytics"
 	"github.com/nik003kk/DeskBooker/backend/internal/auth"
-	"github.com/nik003kk/DeskBooker/backend/internal/colleagues"
 	"github.com/nik003kk/DeskBooker/backend/internal/config"
 	"github.com/nik003kk/DeskBooker/backend/internal/database"
 	"github.com/nik003kk/DeskBooker/backend/internal/repository"
@@ -83,7 +82,7 @@ func main() {
 		reservations.DetailHandler(store),
 	)
 	server.RegisterMyReservations(router, auth.RequireCurrentJWT(tokens, store), reservations.ListHandler(store), reservations.CancelHandler(store))
-	server.RegisterColleagues(router, auth.RequireCurrentJWT(tokens, store), colleagues.SearchHandler(store, time.Now))
+	server.RegisterDeskParking(router, auth.RequireCurrentJWT(tokens, store), reservations.WithParkingHandler(repository.NewBookingStore(pool), store))
 	server.RegisterAnalytics(router, auth.RequireCurrentJWT(tokens, store), auth.RequireAnalyticsManager(store), analytics.SummaryHandler(store), analytics.CSVHandler(store))
 	server.RegisterAdminUsers(router, auth.RequireCurrentJWT(tokens, store), auth.RequireAdministrator(store), adminusers.ListHandler(store), adminusers.ChangeRoleHandler(repository.NewUserAdminStore(pool)), adminusers.ProtectDeletionHandler())
 	srv := &http.Server{

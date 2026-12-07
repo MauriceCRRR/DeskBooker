@@ -34,3 +34,23 @@ test('maps conflict to usable message',async()=>{
     ok:false,status:409,
   })}),/že zaseden/)
 })
+const parkingBody = parking => ({ok:true,status:201,json:async()=>({
+  reservation:{id:'desk-reservation',status:'CONFIRMED'},check_in_pin:'0042',parking,
+})})
+test('withParking calls the US-13 route and accepts booked or full parking',async()=>{
+  let url
+  const booked=await createBooking(selection,{token:'JWT',withParking:true,fetchImpl:async(u)=>{
+    url=u
+    return parkingBody({status:'BOOKED',reservation:{id:'p',status:'CONFIRMED'},check_in_pin:'0007',resource:{name:'P1'}})
+  }})
+  assert.equal(url,'http://localhost:8080/api/reservations/with-parking')
+  assert.equal(booked.parking.check_in_pin,'0007')
+  const full=await createBooking(selection,{token:'JWT',withParking:true,fetchImpl:async()=>parkingBody({status:'FULL'})})
+  assert.equal(full.parking.status,'FULL')
+  assert.equal(full.check_in_pin,'0042')
+})
+test('withParking rejects a malformed parking answer',async()=>{
+  for(const parking of [undefined,{status:'MAYBE'},{status:'BOOKED',reservation:{status:'CONFIRMED'}}]){
+    await assert.rejects(()=>createBooking(selection,{token:'JWT',withParking:true,fetchImpl:async()=>parkingBody(parking)}),/parkirnem mestu/)
+  }
+})

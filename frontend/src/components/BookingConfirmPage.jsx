@@ -14,6 +14,8 @@ export default function BookingConfirmPage() {
   const summary = bookingSummary(state)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [withParking, setWithParking] = useState(false)
+  const isDesk = summary?.resourceType === 'DESK'
 
   async function submit() {
     if (busy || !summary) return
@@ -22,6 +24,7 @@ export default function BookingConfirmPage() {
     try {
       const result = await createBooking(state, {
         token, logout, apiBaseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api',
+        withParking: isDesk && withParking,
       })
       navigate(paths.bookingSuccess, { replace: true, state: { booking: result, selection: state } })
     } catch (err) {
@@ -51,6 +54,13 @@ export default function BookingConfirmPage() {
         <div><dt>Začetek</dt><dd>{summary.start}</dd></div>
         <div><dt>Konec</dt><dd>{summary.end}</dd></div>
       </dl>
+      {isDesk && (
+        <label className="booking-option">
+          <input type="checkbox" checked={withParking} disabled={busy} onChange={event => setWithParking(event.target.checked)} />
+          {' '}Dodaj rezervacijo parkirnega mesta
+          <span className="field-hint">Sistem izbere prosto parkirno mesto za isti termin.</span>
+        </label>
+      )}
       {error && <p role="alert" className="auth-feedback auth-feedback--error">{error}</p>}
       <Button disabled={busy} onClick={submit}>{busy ? 'Potrjujem ...' : 'Potrdi rezervacijo'}</Button>
       <p className="auth-bottom"><Link to={paths.search}>Nazaj na iskanje</Link></p>
