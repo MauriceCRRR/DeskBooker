@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canCancel, isActive, splitReservations, statusLabel } from './my-reservations.js'
+import { canCancel, isActive, linkedReservation, splitReservations, statusLabel } from './my-reservations.js'
 
 const now = new Date('2030-01-10T10:00:00Z')
 const reservation = (id, status, starts_at, ends_at) => ({ id, status, starts_at, ends_at })
@@ -38,4 +38,18 @@ test('status labels are Slovenian and unknown statuses stay visible', () => {
   assert.equal(statusLabel('CANCELLED'), 'Preklicana')
   assert.equal(statusLabel('EXPIRED'), 'Potekla')
   assert.equal(statusLabel('SOMETHING_NEW'), 'SOMETHING_NEW')
+})
+
+test('desk and parking spot with the same time are linked both ways (US-13)', () => {
+  const slot = { starts_at: '2030-01-11T07:00:00Z', ends_at: '2030-01-11T15:00:00Z' }
+  const desk = { id: 'd', status: 'CONFIRMED', ...slot, resource: { name: 'Miza A1', type: 'DESK' } }
+  const parking = { id: 'p', status: 'CONFIRMED', starts_at: '2030-01-11T08:00:00+01:00', ends_at: '2030-01-11T16:00:00+01:00', resource: { name: 'P1', type: 'PARKING_SPOT' } }
+  const otherDay = { ...desk, id: 'x', starts_at: '2030-01-12T07:00:00Z', ends_at: '2030-01-12T15:00:00Z' }
+  const room = { ...desk, id: 'r', resource: { name: 'Soba', type: 'MEETING_ROOM' } }
+  const list = [otherDay, room, desk, parking]
+  assert.equal(linkedReservation(desk, list), parking)
+  assert.equal(linkedReservation(parking, list), desk)
+  assert.equal(linkedReservation(otherDay, list), null)
+  assert.equal(linkedReservation(room, list), null)
+  assert.equal(linkedReservation(parking, [{ ...desk, status: 'CANCELLED' }, parking]), null)
 })

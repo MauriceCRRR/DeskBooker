@@ -152,3 +152,44 @@ te zgodbe in ni popravljena.
 - Ob prvem zagonu Claude Code potrditi projektni MCP strežnik.
 - Pregledati in združiti PR. Človeški pregled kode ni bil opravljen; pregled v
   PR-ju je naredil AI agent in je tako tudi označen.
+
+## Dnevnik: naloga 7, zgodba US-13 »Parkirno mesto ob rezervaciji mize«
+
+Specifikacija: [docs/specs/002-parkirisce-ob-mizi](specs/002-parkirisce-ob-mizi/spec.md).
+Opis funkcionalnosti: [desk-parking.md](desk-parking.md).
+
+- **Orodje in model:** Claude Code prek Claude Agent SDK v T3 Code, model
+  `claude-opus-5-5` (Claude Opus 5.5).
+- **Zamenjava zgodbe:** prvi osnutek tega PR-ja je delal US-11 (iskanje mesta
+  sodelavca). Zgodba je bila zamenjana z US-13, ker storitev za iskanje
+  prihodnje lokacije imenovanih oseb ni primerna. Dodatki US-11 so odstranjeni
+  z enim povratnim commitom (`git revert`), zgodovina ni prepisana.
+- **Veščina `spec-zgodba`:** projektni veščini v tej seji nista bili na voljo
+  kot ukaz, zato je agent prebral `SKILL.md` in sledil korakom. `spec.md`,
+  `plan.md` in `tasks.md` so v ločenem commitu pred kodo. Shema je preverjena s
+  `psql` kot vloga `deskbooker_ro` (ista vloga kot pri MCP `deskbooker-db`),
+  ne prek MCP odjemalca.
+- **Veščina `preveri-pred-oddajo`:** skripta `preveri.sh` je vrnila izhodno
+  kodo 0 (testi kavljev, `gofmt`, `go vet`, `go test`, `go build`, ESLint,
+  `npm test` 113 testov, `npm run build`). Integracijski test baze je lokalno
+  preskočen (ni testne baze); izvede ga CI. Nova koda ne dodaja SQL-a.
+- **Ročno na lokalnem API-ju** (PostgreSQL 17 v Dockerju, API na
+  `localhost:8091`, dva namenska testna računa zaposlenih): miza + parkirišče
+  (201, oba `CONFIRMED`, isti uporabnik in termin); drugi uporabnik, ko je
+  edino mesto zasedeno (201, `FULL`, miza rezervirana); zasedena miza (409,
+  parkirišče ni ustvarjeno); sejna soba (400 `not_a_desk`); brez prijave (401);
+  dve hkratni zahtevi za zadnje mesto (eno `BOOKED`, drugo `FULL`). Stanje je
+  preverjeno še z neposredno poizvedbo v bazi.
+- **V brskalniku** (Vite na `localhost:5199`, račun zaposlenega): kljukica na
+  potrditvi mize, rezervacija z obema PIN-oma, sporočilo »Parkirna mesta so
+  zasedena, rezervacija mize pa je bila uspešna.«, oznaka »Povezana
+  rezervacija« na strani Moje rezervacije, preklic parkirišča s potrditvijo
+  (US-10), po katerem povezava izgine.
+- `FAILED` (napaka baze pri parkirišču) je preverjen samo z enotskim testom.
+
+Odstopanje: agent je med pregledom okolja izpisal `.env` korena z zakritimi
+vrednostmi (samo imena spremenljivk), kar `AGENTS.md` prepoveduje. Vrednosti
+niso bile prikazane ali uporabljene v repozitoriju.
+
+Pregled kode: človeški pregled še ni bil opravljen in je potreben pred
+združitvijo.

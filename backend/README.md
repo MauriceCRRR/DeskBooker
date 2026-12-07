@@ -49,5 +49,6 @@ ne ustvari prijavnih računov ali dejanskih virov MVP-ja.
 - [Rezervacijske omejitve](../docs/reservation-constraints.md)
 - [Check-in](../docs/check-in.md) in [no-show sproščanje](../docs/no-show-release.md)
 - [Moje rezervacije in preklic](../docs/my-reservations.md)
+- [Parkirno mesto ob rezervaciji mize](../docs/desk-parking.md)
 - [Analitika](../docs/analytics.md) in [administracija uporabnikov](../docs/user-administration.md)
 - [Docker okolje](../docs/docker.md)

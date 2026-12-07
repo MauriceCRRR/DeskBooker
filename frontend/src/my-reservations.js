@@ -29,3 +29,14 @@ export function splitReservations(reservations, now = new Date()) {
     history: reservations.filter(item => !isActive(item, now)).sort((a, b) => byStart(b, a)),
   }
 }
+
+// US-13: nepreklicana miza in parkirno mesto z enakim terminom sta povezana.
+const linkedType = { DESK: 'PARKING_SPOT', PARKING_SPOT: 'DESK' }
+
+export function linkedReservation(reservation, reservations) {
+  const sameTime = other => Date.parse(other.starts_at) === Date.parse(reservation.starts_at) &&
+    Date.parse(other.ends_at) === Date.parse(reservation.ends_at)
+  if (reservation.status === 'CANCELLED' || !linkedType[reservation.resource.type]) return null
+  return reservations.find(other => other.resource.type === linkedType[reservation.resource.type] &&
+    other.status !== 'CANCELLED' && sameTime(other)) || null
+}
