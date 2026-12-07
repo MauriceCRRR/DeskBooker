@@ -1,3 +1,4 @@
+// Package repository also lists and cancels a user's own reservations.
 package repository
 
 import (
@@ -10,6 +11,7 @@ import (
 	"github.com/nik003kk/DeskBooker/backend/internal/models"
 )
 
+// ErrCancelNotAllowed means the reservation is no longer active or has already ended.
 var ErrCancelNotAllowed = errors.New("reservation cannot be cancelled")
 
 // ListMyReservations returns all reservations of one user with their resource,

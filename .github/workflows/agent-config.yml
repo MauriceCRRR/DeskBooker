@@ -1,0 +1,95 @@
+# Pregled konfiguracije AI agentov (naloga 8). Teče samo, ko PR spremeni
+# datoteke agentov ali sam pregledovalnik. Datoteke samo beremo; MCP strežnikov
+# iz PR-ja ne zaženemo.
+name: Pregled agent konfiguracije
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".claude/**"
+      - ".mcp.json"
+      - "**/AGENTS.md"
+      - "**/CLAUDE.md"
+      - "**/SKILL.md"
+      - ".cursor/**"
+      - ".codex/**"
+      - ".gemini/**"
+      - ".vscode/mcp.json"
+      - ".github/copilot-instructions.md"
+      - ".github/scripts/agent_config_pregled.py"
+      - ".github/scripts/test_agent_config_pregled.py"
+      - ".github/workflows/agent-config.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  pregled:
+    name: Statični pregled agent konfiguracije
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Testi pregledovalnika
+        run: python3 -m unittest discover -s .github/scripts -p 'test_*.py'
+
+      - name: Poišči spremenjene datoteke agentov
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git diff --name-only --diff-filter=ACMR "$BASE" "$HEAD" \
+            | grep -E '^(\.claude/|\.cursor/|\.codex/|\.gemini/)|(^|/)(AGENTS|CLAUDE|SKILL)\.md$|^\.mcp\.json$|^\.vscode/mcp\.json$|^\.github/copilot-instructions\.md$' \
+            > datoteke.txt || true
+          cat datoteke.txt
+
+      - name: Pregled (pade ob najdbah)
+        run: xargs -d '\n' python3 .github/scripts/agent_config_pregled.py agent-pregled.md < datoteke.txt
+
+      - name: Shrani poročilo
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: agent-pregled
+          path: agent-pregled.md
+          retention-days: 7
+          if-no-files-found: ignore
+
+  komentar:
+    name: Rezultat v PR
+    needs: pregled
+    if: always() && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: agent-pregled
+        continue-on-error: true
+
+      - name: Objavi ali posodobi komentar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          REZULTAT: ${{ needs.pregled.result }}
+        run: |
+          OZNAKA="<!-- deskbooker-agent-pregled -->"
+          {
+            echo "$OZNAKA"
+            echo "## Pregled agent konfiguracije: \`$REZULTAT\`"
+            echo
+            cat agent-pregled.md 2>/dev/null || echo "Poročilo ni na voljo."
+          } > komentar.md
+          ID=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$OZNAKA\")) | .id" | head -n 1)
+          if [ -n "$ID" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$ID" -F body=@komentar.md
+          else
+            gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file komentar.md
+          fi

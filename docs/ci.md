@@ -2,6 +2,8 @@
 
 Workflow: [`.github/workflows/ci-cd.yml`](../.github/workflows/ci-cd.yml).
 Teče ob vsakem pull requestu in ob vsakem pushu na `main`.
+E2E testi ter preverjanja kakovosti in varnosti so v ločenih workflowih,
+opisanih v [kakovost.md](kakovost.md).
 
 | Stopnja | Kaj naredi | Frontend | Backend |
 | --- | --- | --- | --- |

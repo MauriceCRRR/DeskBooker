@@ -1,3 +1,4 @@
+// Command server starts the DeskBooker HTTP API.
 package main
 
 import (

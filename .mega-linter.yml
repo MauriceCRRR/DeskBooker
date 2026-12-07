@@ -1,0 +1,35 @@
+# MegaLinter za DeskBooker (naloga 8). Poganja ga .github/workflows/quality.yml.
+# Na PR-ju preverimo samo spremenjene datoteke; jscpd vedno gleda cel projekt.
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+APPLY_FIXES: none
+
+ENABLE_LINTERS:
+  - JAVASCRIPT_ES      # frontend + e2e: možne napake in vzdrževanost (eslint.config.js)
+  - GO_REVIVE          # backend: Go slog in vzdrževanost (privzeta revive pravila)
+  - COPYPASTE_JSCPD    # podvojena koda (.jscpd.json: prag 3 %, izjeme)
+  - REPOSITORY_SEMGREP # pravila proti bližnjicam (.semgrep/bliznjice.yml)
+
+FILTER_REGEX_EXCLUDE: (node_modules/|/dist/|megalinter-reports/|test-results/|playwright-report/)
+
+# ESLint privzeto gleda samo .js; dodamo še React .jsx in .mjs.
+JAVASCRIPT_ES_FILE_EXTENSIONS: [".js", ".jsx", ".mjs"]
+JAVASCRIPT_ES_CONFIG_FILE: eslint.config.js
+JAVASCRIPT_ES_RULES_PATH: .
+
+COPYPASTE_JSCPD_CONFIG_FILE: .jscpd.json
+COPYPASTE_JSCPD_RULES_PATH: .
+
+# Lastna pravila namesto privzetega "auto" (ta pošilja metrike Semgrepu).
+# list_of_files: pravila veljajo le za datoteke, ki jih PR spremeni.
+REPOSITORY_SEMGREP_RULESETS: [".semgrep/bliznjice.yml"]
+REPOSITORY_SEMGREP_CLI_LINT_MODE: list_of_files
+REPOSITORY_SEMGREP_FILE_EXTENSIONS: [".js", ".jsx", ".mjs", ".go"]
+REPOSITORY_SEMGREP_ARGUMENTS: ["--metrics=off"]
+
+# Poročila samo v datoteke; komentar v PR objavi ločen job z omejenimi pravicami.
+GITHUB_COMMENT_REPORTER: false
+GITHUB_STATUS_REPORTER: false
+FILEIO_REPORTER: false
+MARKDOWN_SUMMARY_REPORTER: true
+SHOW_ELAPSED_TIME: true
