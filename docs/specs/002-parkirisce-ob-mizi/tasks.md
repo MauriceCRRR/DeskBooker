@@ -1,10 +1,10 @@
 # Naloge 002 – Parkirno mesto ob rezervaciji mize (US-13)
 
-- [ ] T1 Iz `create.go` izloči `readCreateRequest` in `writeBookingError`;
+- [x] T1 Iz `create.go` izloči `readCreateRequest` in `writeBookingError`;
       obstoječi testi `create_test.go` morajo ostati zeleni
-- [ ] T2 Handler `WithParkingHandler` s testi z lažno shrambo
+- [x] T2 Handler `WithParkingHandler` s testi z lažno shrambo
       (`backend/internal/reservations/with_parking.go`, `_test.go`) – AC-2, AC-3, AC-5
-- [ ] T3 Pot `RegisterDeskParking`, test poti, vezava v `cmd/server/main.go`
+- [x] T3 Pot `RegisterDeskParking`, test poti, vezava v `cmd/server/main.go`
       (`backend/internal/server/desk_parking.go`, `_test.go`) – AC-5
 - [ ] T4 Frontend API in čista logika s testi
       (`booking-api.js`, `booking-success.js`, `my-reservations.js`) – AC-2, AC-3, AC-4
