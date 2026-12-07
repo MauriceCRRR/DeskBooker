@@ -10,7 +10,7 @@ opisanih v [kakovost.md](kakovost.md).
 | `lint` | statična analiza | ESLint (`npm run lint`) | `gofmt -l` + `go vet` |
 | `build` | gradnja in pakiranje | `vite build` → artefakt `frontend-dist` | Linux binarki `server`, `migrate` + `migrations/` → artefakt `backend-release` |
 | `test` | testi in pokritost | `node --test` s pokritostjo (lcov) | `go test -race` s pokritostjo; integracijski test na PostgreSQL 17 (service container) |
-| `deploy` | namestitev | GitHub Pages | slika `ghcr.io/mauricecrrr/deskbooker-backend` |
+| `deploy` | namestitev | GitHub Pages | slika `ghcr.io/mauricecrrr/deskbooker-backend` → Render (deploy hook) |
 
 - `lint`, `build` in `test` so ločeni in obvezni (branch protection na `main`).
 - Odvisnosti se predpomnijo (`setup-node` npm cache, `setup-go` modul/gradbeni cache).
@@ -19,6 +19,8 @@ opisanih v [kakovost.md](kakovost.md).
   Uporabi artefakte iz `build` brez ponovne gradnje, v GitHub okolju `production`.
 - Skrivnosti so samo v okolju `production` (npr. `BACKEND_DEPLOY_HOOK_URL`).
   Javne nastavitve frontenda so repo spremenljivke `API_BASE_URL` in `REGISTRATION_EMAIL_DOMAIN`.
+- Backend tece na Render (brezplacni web service iz slike + brezplacni PostgreSQL):
+  https://deskbooker-api.onrender.com/api. Prvi zahtevek po mirovanju traja do ene minute.
 
 ## Lokalno enako kot v CI
 
