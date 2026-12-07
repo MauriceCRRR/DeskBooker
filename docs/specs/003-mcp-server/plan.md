@@ -16,8 +16,8 @@
 | --- | --- | --- |
 | `isci_proste_vire` | bralno | `GET /resources?date&start&end[&type]` |
 | `moje_rezervacije` | bralno | `GET /reservations` |
-| `najdi_sodelavca` | bralno | `GET /colleagues?name&date` |
 | `rezerviraj_vir` | pisalno | `POST /reservations` |
+| `rezerviraj_mizo_s_parkiriscem` | pisalno | `POST /reservations/with-parking` (US-13) |
 | `preklici_rezervacijo` | pisalno | `POST /reservations/:id/cancel` |
 | `deskbooker://rezervacije/moje` | vir | `GET /reservations` |
 | `deskbooker://viri` | vir | `GET /resources` |
@@ -40,12 +40,13 @@ objavljeni oktobra 2026). Druge odvisnosti niso potrebne; `fetch` je del Node.
 | --- | --- |
 | `src/api.test.js` (lažni `fetch`) | AC-3, AC-4, AC-5: prijava, ponovna prijava, napake, manjkajoče okolje |
 | `src/server.test.js` (pravi MCP odjemalec in strežnik v pomnilniku) | AC-1, AC-2, AC-5 |
+| job `mcp-server` v CI | AC-7 |
 | zagon z živim API-jem in agentom | AC-3, AC-6 |
 
 ## Tveganja
 
-- CI teh testov ne izvaja, ker workflow pozna samo `backend` in `frontend`;
-  spreminjanje workflowov zahteva potrditev človeka (`AGENTS.md`). Testi se
-  poženejo lokalno s skripto `preveri.sh`.
+- CI: nov job `mcp-server` v `.github/workflows/ci-cd.yml` (Node 22,
+  `npm ci`, `npm test` v `mcp-server`). Sprememba workflowa je bila izrecno
+  naročena za to nalogo; `deploy` je ne potrebuje, ker se strežnik ne objavlja.
 - Agent z orodjem `rezerviraj_vir` dejansko zasede vir. Zato ima namenski
   račun in samo pravice zaposlenega.

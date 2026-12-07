@@ -3,17 +3,21 @@
 ## Namen
 
 AI agent (npr. Claude Code) naj lahko prek protokola MCP dela to, kar
-zaposleni dela v aplikaciji: poišče prost vir, ugotovi, kje sedi sodelavec,
-rezervira in prekliče. Strežnik ne dostopa do baze; kliče samo REST API, zato
+zaposleni dela v aplikaciji: poišče prost vir, rezervira ga zase (mizo tudi
+skupaj s prostim parkirnim mestom, US-13), pregleda svoje rezervacije in jih
+prekliče. Strežnik ne dostopa do baze; kliče samo REST API, zato
 zanj veljajo ista pravila in pravice kot za vsakega uporabnika.
 
 ## Obseg
 
 Vključeno: strežnik v `mcp-server/` na uradnem SDK-ju
-`@modelcontextprotocol/sdk`, prenos stdio, pet orodij in dva vira.
+`@modelcontextprotocol/sdk`, prenos stdio, pet orodij in dva vira. Vsa orodja
+delajo samo s prostimi viri in z rezervacijami računa, s katerim je strežnik
+prijavljen.
 
 Ni vključeno: prenos HTTP, orodja za vodjo ali administratorja (upravljanje
-virov, analitika, vloge), check-in s PIN kodo.
+virov, analitika, vloge), check-in s PIN kodo, iskanje ali prikaz drugih
+oseb in njihovih rezervacij.
 
 ## Merila sprejemljivosti
 
@@ -26,8 +30,10 @@ virov, analitika, vloge), check-in s PIN kodo.
   in brez nastavitev se strežnik ne zažene.
 - **AC-5** Napaka API-ja se agentu vrne kot napaka orodja s statusom in kodo,
   brez gesla ali žetona.
-- **AC-6** Agent z vsaj dvema klicema MCP opravi dejansko nalogo na živem
-  API-ju; potek in ugotovitve so zapisani v `mcp-server/README.md`.
+- **AC-6** Agent z več klici MCP opravi dejansko nalogo na živem API-ju (prost
+  vir -> lastna rezervacija -> lastni seznam in preklic), brez podatkov o
+  drugih osebah; potek in ugotovitve so zapisani v `mcp-server/README.md`.
+- **AC-7** Testi strežnika tečejo v CI v ločenem majhnem jobu.
 
 ## Odločitve
 
