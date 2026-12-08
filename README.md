@@ -3,6 +3,7 @@
 [![CI/CD](https://github.com/MauriceCRRR/DeskBooker/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/MauriceCRRR/DeskBooker/actions/workflows/ci-cd.yml)
 
 **Produkcija (frontend):** https://mauricecrrr.github.io/DeskBooker/ ·
+**API (Render):** https://deskbooker-api.onrender.com/api/health/db ·
 **Pregled projekta:** [docs/07-pregled-projekta.md](docs/07-pregled-projekta.md)
 
 CI/CD stopnje (`.github/workflows/ci-cd.yml`): **lint** → **build** → **test** ob vsakem PR-ju in pushu na `main`;
