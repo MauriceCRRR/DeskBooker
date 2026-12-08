@@ -5,8 +5,14 @@ Uporaba: python3 agent_config_pregled.py porocilo.md datoteka1 datoteka2 ...
 Datoteke samo preberemo kot besedilo. Ukazov iz MCP konfiguracije nikoli
 ne zaženemo in se ne povežemo na noben MCP strežnik. Izhodna koda je 1,
 če je najdena vsaj ena težava.
+
+JSON datoteke razclenimo in preverimo vsak ukaz, ki ga zazene npx ali uvx:
+paket v argumentih mora biti pripet na tocno verzijo. Ostale datoteke
+preverimo po vrsticah.
 """
+import json
 import re
+import shlex
 import sys
 
 # (ime pravila, vzorec, nasvet za popravek)
@@ -37,17 +43,115 @@ PRAVILA = [
 ]
 
 
-def preglej(pot):
+NASVET_PIN = "MCP paket pripni na tocno verzijo, npr. paket@1.2.3 (npx) ali paket==1.2.3 (uvx)."
+
+# Tocna verzija: npm zahteva celo semver, uvx sprejme paket==X ali paket@X.
+NPM_PRIPET = re.compile(
+    r"^(@[a-z0-9][\w.-]*/)?[a-z0-9][\w.-]*@\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$")
+UVX_PRIPET = re.compile(r"^[A-Za-z0-9][\w.-]*(\[[\w,.-]+\])?(==|@)\d+(\.\d+)*[0-9A-Za-z.+!-]*$")
+
+# Stikala zaganjalnika, katerih vrednost je paket.
+STIKALA_PAKETA = {"npx": {"-p", "--package"}, "uvx": {"--from"}}
+
+
+def paketi_zagona(ukaz):
+    """Vrne (zaganjalnik, [paketi]) za seznam besed ukaza ali None, ce to ni npx/uvx."""
+    if not ukaz:
+        return None
+    zaganjalnik = ukaz[0].replace("\\", "/").rsplit("/", 1)[-1].removesuffix(".cmd")
+    if zaganjalnik not in STIKALA_PAKETA:
+        return None
+    paketi, i = [], 1
+    while i < len(ukaz):
+        beseda = ukaz[i]
+        ime, enacaj, vrednost = beseda.partition("=")
+        if ime in STIKALA_PAKETA[zaganjalnik]:
+            if enacaj:
+                paketi.append(vrednost)
+            elif i + 1 < len(ukaz):
+                paketi.append(ukaz[i + 1])
+                i += 1
+        elif not beseda.startswith("-"):
+            if not paketi:
+                paketi.append(beseda)
+            break
+        i += 1
+    return zaganjalnik, paketi
+
+
+def je_pripet(zaganjalnik, paket):
+    vzorec = NPM_PRIPET if zaganjalnik == "npx" else UVX_PRIPET
+    return bool(vzorec.match(paket))
+
+
+def ukazi_v_json(vrednost, pot=""):
+    """Poisce vse objekte s poljem "command" in vrne (json_pot, besede ukaza)."""
+    if isinstance(vrednost, dict):
+        ukaz = vrednost.get("command")
+        if isinstance(ukaz, str):
+            try:
+                besede = shlex.split(ukaz)
+            except ValueError:
+                besede = ukaz.split()
+            args = vrednost.get("args")
+            besede += [str(a) for a in args] if isinstance(args, list) else []
+            yield pot or "(koren)", besede
+        for kljuc, pod in vrednost.items():
+            yield from ukazi_v_json(pod, f"{pot}.{kljuc}" if pot else str(kljuc))
+    elif isinstance(vrednost, list):
+        for i, pod in enumerate(vrednost):
+            yield from ukazi_v_json(pod, f"{pot}[{i}]")
+
+
+def vrstica_z(vrstice, beseda):
+    """Stevilka prve vrstice z JSON nizom besede (ali besedo samo, ce je v nizu ukaza)."""
+    for iskano in (json.dumps(beseda), beseda):
+        for stevilka, vrstica in enumerate(vrstice, start=1):
+            if iskano in vrstica:
+                return stevilka
+    return 1
+
+
+def preglej_json(pot, besedilo):
+    """Preveri pripetost paketov v JSON konfiguraciji."""
+    try:
+        podatki = json.loads(besedilo)
+    except json.JSONDecodeError as napaka:
+        return [f"| `{pot}:{napaka.lineno}` | neveljaven-json | JSON ni veljaven ({napaka.msg}), "
+                "zato zagnanih paketov ni mogoce preveriti. Popravi sintakso (brez komentarjev). |"]
+    vrstice = besedilo.splitlines()
     najdbe = []
+    for json_pot, besede in ukazi_v_json(podatki):
+        zagon = paketi_zagona(besede)
+        if zagon is None:
+            continue
+        zaganjalnik, paketi = zagon
+        if not paketi:
+            vrstica = vrstica_z(vrstice, json.dumps(besede[0]))
+            najdbe.append(f"| `{pot}:{vrstica}` | nepripet-mcp-paket | `{json_pot}`: {zaganjalnik} "
+                          f"nima navedenega paketa. {NASVET_PIN} |")
+        for paket in paketi:
+            if not je_pripet(zaganjalnik, paket):
+                vrstica = vrstica_z(vrstice, paket)
+                najdbe.append(f"| `{pot}:{vrstica}` | nepripet-mcp-paket | `{json_pot}`: paket "
+                              f"`{paket}` nima tocne verzije. {NASVET_PIN} |")
+    return najdbe
+
+
+def preglej(pot):
     with open(pot, encoding="utf-8", errors="replace") as f:
-        for stevilka, vrstica in enumerate(f, start=1):
-            for ime, vzorec, nasvet in PRAVILA:
-                if re.search(vzorec, vrstica):
-                    najdbe.append(f"| `{pot}:{stevilka}` | {ime} | {nasvet} |")
-            # MCP paket, zagnan z npx/uvx, mora imeti točno verzijo (paket@1.2.3).
-            if re.search(r"\b(npx|uvx)\b", vrstica) and not re.search(r"@\d", vrstica):
-                najdbe.append(f"| `{pot}:{stevilka}` | nepripet-mcp-paket | "
-                              "MCP paket pripni na točno verzijo, npr. paket@1.2.3. |")
+        besedilo = f.read()
+    najdbe = []
+    for stevilka, vrstica in enumerate(besedilo.splitlines(), start=1):
+        for ime, vzorec, nasvet in PRAVILA:
+            if re.search(vzorec, vrstica):
+                najdbe.append(f"| `{pot}:{stevilka}` | {ime} | {nasvet} |")
+        # Zunaj JSON datotek ostane preverjanje po vrsticah: npx/uvx brez paket@verzija.
+        if not pot.endswith(".json") and re.search(r"\b(npx|uvx)\b", vrstica) \
+                and not re.search(r"(@|==)\d", vrstica):
+            najdbe.append(f"| `{pot}:{stevilka}` | nepripet-mcp-paket | {NASVET_PIN} |")
+    if pot.endswith(".json"):
+        najdbe += preglej_json(pot, besedilo)
     return najdbe
 
 

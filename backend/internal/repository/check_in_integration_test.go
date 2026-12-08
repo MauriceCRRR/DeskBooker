@@ -150,4 +150,6 @@ func TestCheckInIntegration(t *testing.T) {
 
 	t.Run("resource category lifecycle", func(t *testing.T) { testResourceCategories(t, pool, owner) })
 
+	t.Run("my reservations and cancellation", func(t *testing.T) { testMyReservations(t, pool, owner, other) })
+
 }
